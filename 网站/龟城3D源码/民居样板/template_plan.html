@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>浑源龟城 · 街巷与住宅复原规划</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#ui{position:fixed;left:12px;top:12px;width:340px;max-height:calc(100% - 24px);overflow:auto;background:rgba(32,27,22,.86);color:#f1e8d6;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6;box-sizing:border-box}
+#ui h1{font-size:16px;margin:0 0 4px}#ui h2{font-size:13px;margin:8px 0 2px;color:#e8c58a}
+button{background:#5b2f20;color:#f6ead0;border:1px solid #8a5a3c;border-radius:5px;padding:3px 8px;margin:2px 4px 2px 0;cursor:pointer;font-size:12px}
+label{display:inline-block;margin-right:10px;cursor:pointer}input[type=range]{width:100%}
+#info{position:fixed;right:12px;top:12px;width:320px;background:rgba(32,27,22,.88);color:#f1e8d6;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.65}
+#info b{font-size:15px;color:#ffe2a8}.tag{display:inline-block;padding:0 6px;border-radius:3px;color:#fff;font-size:12px}.src{opacity:.7;font-size:12px}
+.leg div{display:inline-block;margin:0 10px 2px 0;font-size:12px}.leg i{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;border-radius:2px}
+#stats{font-size:11px;opacity:.7;margin-top:6px}
+.lab{pointer-events:none;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.lab.lm{background:rgba(120,30,20,.78);padding:1px 6px;border-radius:3px;text-shadow:none;font-size:13px}
+.lab.main{font-size:15px;color:#ffe2a8}.lab.lane{color:#fff3d6}.lab.alley{font-size:11px;color:#e9e0c9}.lab.market{font-size:14px;color:#ffc58a}
+.lab.fam{background:rgba(44,62,143,.8);padding:1px 6px;border-radius:3px;text-shadow:none}
+</style></head><body><style>.hy-home{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:6px 18px;border-radius:999px;background:rgba(48,37,28,.9);color:#f6e7c8;border:1px solid #9f8155;font:14px/1.3 "Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;letter-spacing:.06em;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}.hy-home:hover{background:#b3341f;border-color:#b3341f;color:#fff}</style><a class="hy-home" href="index.html">← 回浑源志首页</a>
+<img id="mapimg" src="__MAP__" style="display:none">
+<div id="ui"><h1>浑源龟城 · 街巷与住宅复原规划</h1>
+<div style="opacity:.85">按史料重排全城街巷：一条东西大街，北城 8 条、南城 9 条南北巷，巷里一排排坐北朝南的院子，院门开在东西小巷里；城外西关顺成街、木市街前店后居。院子、树都是民居样板里的新模型。</div>
+<h2>去看看</h2>
+<button data-go="all">全城鸟瞰</button><button data-go="shiqiao">石桥（城中心）</button><button data-go="north">北城官绅区</button><button data-go="nanying">南营巷</button><button data-go="xiguan">西关顺成街</button><button data-go="mushi">木市街</button>
+<h2>图层</h2>
+<label><input type="checkbox" id="lyNames" checked>街巷名</label><label><input type="checkbox" id="lyEvid">证据等级</label><label><input type="checkbox" id="lyZone">功能分区</label><label><input type="checkbox" id="lyMap">乾隆古图对照</label>
+<div class="leg" id="legEvid"></div><div class="leg" id="legZone"></div>
+<h2>时辰 <span id="timeLabel"></span></h2><input id="time" type="range" min="5" max="23" step="0.25" value="15">
+<div id="summary" style="margin-top:6px"></div>
+<div style="opacity:.7;font-size:12px;margin-top:6px">左键转、右键平移、滚轮缩放；WASD 走（Shift 快）。镜头低下来，附近的院子和树会换成能看清门窗的精模。点街道、院子看依据。</div>
+<div id="stats"></div></div>
+<div id="info">点街道、院子或古建筑看说明。<br><span class="src">绿色＝按城图描；橙色＝名称有据、位置推断；灰色＝艺术补足。凡是推测的，网站上都要注明「推测」。</span></div>
+<script>/*BUNDLE*/</script>
+</body></html>

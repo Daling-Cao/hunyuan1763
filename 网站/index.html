@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浑源志 · 一座龟形的城</title>
+<link rel="stylesheet" href="commerce.css?v=20261127">
+<style>
+:root{
+  --paper:#f3ede1; --paper2:#ebe3d3; --ink:#1d1a16; --ink2:#4a443b; --muted:#8a8072;
+  --seal:#b3341f; --seal-soft:#e9c9bd; --line:#d6ccb8;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.7;
+  background-image:radial-gradient(rgba(120,100,70,.06) 1px,transparent 1px);background-size:6px 6px}
+a{color:var(--seal)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.seal{writing-mode:vertical-rl;background:var(--seal);color:#fff6ea;font-size:30px;letter-spacing:.15em;
+  padding:14px 10px;border-radius:4px;line-height:1.1;box-shadow:inset 0 0 0 3px #fff6ea,inset 0 0 0 5px var(--seal)}
+h1{font-size:clamp(34px,6vw,64px);margin:0;letter-spacing:.08em;font-weight:900;line-height:1.1}
+.sub{color:var(--ink2);font-size:18px;margin:6px 0 0}
+nav{display:flex;gap:6px;margin-top:26px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:6px 15px;border-radius:999px;font-size:14.5px;transition:background .15s,color .15s}
+nav a:hover,nav a.accent:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+nav a.accent{background:var(--seal);color:#fff6ea;border-color:var(--seal)}
+
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+.kicker{color:var(--seal);font-size:14px;letter-spacing:.3em}
+h2{font-size:clamp(26px,3.6vw,40px);margin:4px 0 8px;letter-spacing:.05em}
+h3.subhead{font-size:21px;margin:34px 0 12px;letter-spacing:.04em}
+.lead{color:var(--ink2);max-width:760px;margin:0 0 28px;font-size:17px}
+
+/* city map */
+.city{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:24px;align-items:start}
+@media(max-width:900px){.city{grid-template-columns:1fr}}
+.mapbox{position:relative;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(60,40,10,.10);border-radius:6px;overflow:hidden}
+.mapbox img{display:block;width:100%;height:auto;filter:sepia(.18) contrast(1.05)}
+.hs{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;
+  background:var(--seal);color:#fff;border:2px solid #fff6ea;font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:var(--serif)}
+.hs::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--seal);opacity:.0;animation:pulse 2.4s infinite}
+.hs.gate{width:36px;height:36px;font-size:15px;border-radius:6px}
+.hs.gate::after{border-radius:8px}
+.hs.on{background:var(--ink)}
+@keyframes pulse{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+.card{background:#fffaf1;border:1px solid var(--line);border-top:4px solid var(--seal);border-radius:6px;padding:20px 22px;position:sticky;top:16px;min-height:280px}
+.card .tag{display:inline-block;font-size:12px;color:var(--seal);border:1px solid var(--seal);border-radius:3px;padding:0 6px;margin-bottom:6px}
+.card h3{margin:0 0 6px;font-size:26px}
+.card .when{color:var(--muted);font-size:14px;margin-bottom:10px}
+.card p{margin:0 0 10px}
+.card .q{border-left:3px solid var(--seal-soft);padding-left:10px;color:var(--ink2);font-size:15px}
+.views{margin:26px 0 8px}
+.views-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.views-grid{grid-template-columns:1fr}}
+.view{position:relative;background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:16px 18px 12px}
+.view.mine{border-color:var(--seal-soft);box-shadow:inset 4px 0 0 var(--seal)}
+.view h4{margin:4px 0 8px;font-family:var(--serif);font-size:20px;letter-spacing:.15em}
+.view p{margin:0 0 8px;line-height:1.85;color:var(--ink2);font-size:15px}
+.view .vtag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;background:var(--ink2);color:var(--paper)}
+.view.mine .vtag{background:var(--seal)}
+.view .vsrc{font-size:13px;color:var(--muted)}
+.views-sum{margin:12px 0 0;text-align:center;color:var(--ink2)}
+.card .src{font-size:12px;color:var(--muted);margin-top:12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;background:var(--seal);border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend span.g::before{border-radius:3px}
+
+.quote{margin:34px 0 8px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.quote .v{writing-mode:vertical-rl;font-size:26px;letter-spacing:.25em;border:1px solid var(--ink);padding:16px 12px;background:#fffaf1;line-height:1.6}
+.quote .v b{color:var(--seal)}
+.quote p{margin:0;color:var(--ink2);font-size:16px;max-width:620px}
+
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+@media(max-width:700px){.nums{grid-template-columns:repeat(2,1fr)}}
+.num{background:#fffaf1;border:1px solid var(--line);border-radius:6px;padding:16px}
+.num b{display:block;font-size:34px;line-height:1.1;color:var(--seal)}
+.num span{font-size:14px;color:var(--ink2)}
+
+.build{margin-top:34px;display:flex;gap:0;overflow-x:auto;padding-bottom:6px}
+.build div{flex:0 0 170px;border-top:2px solid var(--ink);padding:10px 12px 0 0;position:relative}
+.build div::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.build div.red::before{background:var(--seal);border-color:var(--seal)}
+.build b{display:block;font-size:20px}
+.build span{font-size:14px;color:var(--ink2)}
+
+/* interactive portals */
+.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:32px}
+.portal{display:block;text-decoration:none;color:var(--ink);background:#fffaf1;border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:6px;padding:14px 16px;transition:transform .15s,box-shadow .15s}
+.portal:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(60,40,10,.12)}
+.portal b{display:block;font-size:17px;color:var(--seal);margin-bottom:4px}
+.portal span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.55}
+
+/* timeline & filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.filters button{font-family:var(--serif);font-size:14px;border:1px solid var(--ink2);background:transparent;color:var(--ink);padding:4px 14px;border-radius:999px;cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--paper)}
+.search-in{font-family:var(--serif);font-size:14px;border:1px solid var(--ink2);background:#fffaf1;color:var(--ink);padding:5px 14px;border-radius:999px;min-width:210px}
+.tl{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding:30px 4px 20px;scroll-snap-type:x proximity;position:relative}
+.tl::-webkit-scrollbar{height:10px}.tl::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.ev{flex:0 0 220px;scroll-snap-align:start;background:#fffaf1;border:1px solid var(--line);border-radius:6px;padding:14px 16px;position:relative;display:flex;flex-direction:column}
+.ev.hi{flex-basis:300px;border-color:var(--ink2)}
+.ev .y{font-size:30px;font-weight:900;line-height:1}
+.ev .y small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.ev .lb{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.ev .tx{font-size:15px}
+.ev img{width:100%;height:150px;object-fit:cover;border-radius:4px;margin-bottom:10px;border:1px solid var(--line);filter:sepia(.2)}
+.ev .c{position:absolute;top:-11px;left:14px;font-size:12px;color:#fff;padding:1px 8px;border-radius:3px}
+.c-沿革{background:#4a443b}.c-文物{background:#8a6d3b}.c-战争{background:var(--seal)}.c-灾害{background:#3d5a6c}.c-人物{background:#5b6b3a}.c-文化{background:#6c4a6b}
+.tlhint{color:var(--muted);font-size:13px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:zoom-in}
+.gal img{display:block;width:100%;height:190px;object-fit:cover;filter:sepia(.18)}
+.gal figcaption{padding:8px 12px;font-size:15px;display:flex;justify-content:space-between}
+.gal figcaption i{font-style:normal;color:var(--muted);font-size:12px}
+.eight{margin:30px 0 12px;font-size:20px}
+.eight-intro{max-width:760px;margin:0 0 18px;line-height:1.85;opacity:.9}
+.eight-intro p{margin:0 0 8px}
+.eight-list{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:4px 28px;list-style:none;padding:0;margin:4px 0 12px;font-size:17px;letter-spacing:.08em}
+@media(max-width:600px){.eight-list{grid-template-columns:repeat(2,auto)}}
+.eight-note{font-size:14px;opacity:.75}
+.eight-poems{margin:6px 0 22px}
+.eight-poems-head{font-family:var(--serif);font-size:18px;margin:0 0 10px;color:var(--ink)}
+.eight-poems-head span{display:block;font-size:13px;color:var(--muted);margin-top:4px;font-family:inherit}
+.poem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:1000px){.poem-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.poem-grid{grid-template-columns:1fr}}
+.poem{background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:14px 10px 12px;text-align:center}
+.poem h4{margin:0 0 8px;font-family:var(--serif);font-size:16px;color:var(--seal);letter-spacing:.2em}
+.poem p{margin:0;font-family:var(--serif);font-size:15px;line-height:1.85;color:var(--ink2);white-space:nowrap;letter-spacing:.04em}
+.poem .cp{display:block;margin-bottom:6px}
+.poem .cp:last-child{margin-bottom:0}
+#lightbox{position:fixed;inset:0;background:rgba(20,16,10,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;flex-direction:column}
+#lightbox.on{display:flex}
+#lightbox img{max-width:96vw;max-height:84vh;background:#fff}
+#lightbox p{color:#f3ede1;margin:12px 0 0}
+#lightbox button{position:absolute;top:14px;right:18px;font-size:28px;background:none;border:none;color:#fff;cursor:pointer}
+
+/* officials & locals */
+.off-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.off-card{background:#fffaf1;border:1px solid var(--line);border-radius:6px;padding:15px 17px;display:flex;flex-direction:column;gap:6px}
+.off-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.off-top b{font-size:20px}
+.off-badge{font-size:12px;color:var(--seal);background:#f8ebe4;border:1px solid var(--seal-soft);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.off-meta{font-size:13px;color:var(--muted)}
+.off-story{font-size:14.5px;color:var(--ink);margin:2px 0 0}
+.roster-box{margin-top:26px;background:#fffaf1;border:1px solid var(--line);border-radius:6px;padding:16px 20px}
+.roster-box summary{cursor:pointer;font-size:17px;font-weight:700;color:var(--seal)}
+.roster-tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.roster-tbl th,.roster-tbl td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.roster-tbl th{color:var(--muted);font-weight:700;background:var(--paper2)}
+.roster-wrap{max-height:420px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:4px}
+
+/* disasters & wars */
+.pop-shock{background:#fffaf1;border:1px solid var(--line);border-left:4px solid var(--seal);border-radius:6px;padding:16px 20px;margin:0 0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:center}
+@media(max-width:760px){.pop-shock{grid-template-columns:1fr}}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.bar-row span{width:95px;flex-shrink:0;color:var(--ink2)}
+.bar-track{flex:1;height:18px;background:var(--paper2);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:#4a443b;border-radius:4px}
+.bar-fill.drop{background:var(--seal)}
+.dis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.dis-card{background:#fffaf1;border:1px solid var(--line);border-radius:6px;padding:13px 15px}
+.dis-card.human{border-color:var(--seal);background:#fdf5f2}
+.dis-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.dis-head b{font-size:21px;color:var(--ink)}
+.dis-type{font-size:12px;padding:1px 8px;border-radius:3px;background:#3d5a6c;color:#fff}
+.dis-card.human .dis-type{background:var(--seal)}
+.dis-era{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.war-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:14px}
+.war-card{background:#fffaf1;border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:6px;padding:15px 18px}
+.war-card .wy{font-size:13px;color:var(--seal);font-weight:700}
+.war-card h4{margin:2px 0 6px;font-size:19px}
+.war-card p{margin:0;font-size:14.5px;color:var(--ink2)}
+.war-card small{display:block;margin-top:8px;color:var(--muted);font-size:12px}
+
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+footer li{margin-bottom:4px}
+/* 3D 入口按键 */
+.btn3d{position:absolute;left:14px;top:14px;z-index:5;display:flex;align-items:center;gap:8px;text-decoration:none;
+  background:var(--seal);color:#fff6ea;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.08em;
+  padding:9px 16px 9px 12px;border-radius:6px;border:2px solid #fff6ea;box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .15s}
+.btn3d b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff6ea;color:var(--seal);font-size:15px;font-family:Georgia,serif}
+.btn3d small{display:block;font-size:11px;font-weight:400;opacity:.85;letter-spacing:0}
+.btn3d:hover{transform:translateY(-2px);background:#962a18}
+/* 历史时间线 */
+.card .hist{margin:10px 0 4px;border-top:1px dashed var(--line);padding-top:8px}
+.card .hist summary{cursor:pointer;font-size:14px;color:var(--seal);font-weight:700}
+.card .htl{list-style:none;margin:8px 0 0;padding:0 4px 0 22px;background:linear-gradient(var(--line),var(--line)) 7px 0/2px 100% no-repeat;max-height:46vh;overflow:auto}
+.card .htl li{position:relative;margin:0 0 9px;font-size:14px;line-height:1.6}
+.card .htl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid #fffaf1}
+.card .htl b{display:block;font-size:13px;color:var(--c)}
+.hk-build{--c:#2f7a4b}.hk-fix{--c:#2c5f86}.hk-ruin{--c:#b3341f}.hk-now{--c:#b8860b}.hk-note{--c:#7a6a55}
+.card .htlk{font-size:11px;color:var(--muted);margin-top:4px}
+.card .htlk i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin:0 3px 0 8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.card .go3d{display:inline-block;background:var(--seal);color:#fff6ea;text-decoration:none;padding:5px 12px;border-radius:4px;font-size:14px}
+.card .go3d:hover{background:#962a18}
+.card .go-sub{display:inline-block;background:transparent;color:var(--seal);border:1px solid var(--seal);text-decoration:none;padding:4px 11px;border-radius:4px;font-size:13.5px}
+.card .go-sub:hover{background:var(--seal);color:#fff6ea}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <div class="brand">
+   <div class="seal">渾源</div>
+   <div>
+    <h1>浑源志</h1>
+    <p class="sub">一座照着乌龟筑起来的城 · 山西大同浑源县的两千年</p>
+   </div>
+  </div>
+  <nav>
+   <a href="#city">龟城图解</a>
+   <a href="龟城3D.html" class="accent">3D 龟城</a>
+   <a href="龟城3D.html?scene=weststreet">步行逛西关街</a>
+   <a href="浑源龟城_街巷复原规划.html">街巷复原规划</a>
+   <a href="浑源民居样板_院落.html">民居建筑</a>
+   <a href="火炕讲解.html">火炕构造</a>
+   <a href="晋北常见树木.html">晋北树木</a>
+   <a href="#timeline">两千年时间轴</a>
+   <a href="#plates">州志十七图</a>
+   <a href="#officials">历任长官与乡贤</a>
+   <a href="#disasters">灾异与兵防</a>
+  </nav>
+ </div>
+</header>
+
+<section id="city">
+ <div class="wrap">
+  <div class="kicker">壹 · 龟城图解</div>
+  <h2>点一点，走进 1763 年的浑源城</h2>
+  <p class="lead">这张图出自清乾隆二十八年（1763）刻印的《浑源州志》。北在上。点红色的圆点和方块，看每座古建筑的历史时间线，并可直接进入 3D 模型拆解结构。</p>
+
+  <div class="city">
+   <div>
+    <div class="mapbox" id="mapbox">
+     <img src="img/plate_02.jpg" alt="乾隆《浑源州志》州城全图" id="cityimg">
+     <a class="btn3d" href="龟城3D.html" title="进入 3D 龟城：20 座古建筑全部精细重建"><b>3D</b><span>走进立体龟城<small>20 座古建拆解与漫游</small></span></a>
+    </div>
+    <div class="legend"><span class="g">城门</span><span>古建筑与街市（共 21 处热点，均已 3D 重建）</span></div>
+    <div class="legend" style="margin-top:4px"><small>这张图在原书里跨两页，中间的竖线是拼合时留下的书页中缝</small></div>
+   </div>
+   <aside class="card" id="card">
+    <span class="tag">提示</span>
+    <h3>龟城</h3>
+    <div class="when">后唐时迁到这里</div>
+    <p>浑源城墙是八边形的，像一只趴着的乌龟，州志说「城肖其形」。城里大多是笔直的南北小巷，另有几条斜巷。</p>
+    <p class="q">近年常听到「龟城蛇街」的说法，它从哪儿来、靠不靠得住？往下看两种观点的对照。</p>
+    <p>👉 点地图上的红点（如 5 文庙、隍 城隍庙、4 州治、6 鼓楼）看故事与 3D 模型。</p>
+   </aside>
+  </div>
+
+  <div class="quote">
+   <div class="v">結為立形<b>如龜</b><br>城肖其形</div>
+   <p>州志原话：地脉从东南来，结成一个龟的样子，<b>城墙就照着龟来筑</b>；城垛弯弯曲曲，「宛若负书狀」——像一只背着书的乌龟。<br><small style="color:var(--muted)">——乾隆《浑源州志》卷二「城池」</small></p>
+  </div>
+
+  <div class="views">
+   <h3 class="subhead">「龟城蛇街」还是「龟城斜街」？</h3>
+   <div class="views-grid">
+    <div class="view">
+     <span class="vtag">流行说法</span>
+     <h4>龟城蛇街</h4>
+     <p>城墙按龟形筑成八边形，城内街道倾斜弯曲、如蛇爬行，龟蛇合体正是北方守护神「玄武」，又与北岳恒山方位相应，所以叫「龟城蛇街」。</p>
+     <p class="vsrc">见于近年报刊与旅游介绍，如《人民日报》海外版《恒山脚下浑源城》（2022）。</p>
+    </div>
+    <div class="view mine">
+     <span class="vtag">本站看法</span>
+     <h4>龟城斜街</h4>
+     <p>史志里只有「龟城」：明成化《山西通志》说浑源州城「其形如龜」，万历、乾隆州志说「如龜形，城象之」「城肖其形」「宛若負書狀」。<b>「蛇街」从未见于旧志</b>，是现代浑源学者的演绎（以张富为代表）；玄武本是龟蛇合体，「蛇街」是为凑成玄武而加上去的。</p>
+     <p>实际上古城内大部分街道是<b>笔直的南北小巷</b>，另有几条斜巷，称「龟城斜街」更贴切。</p>
+     <p class="vsrc">「龟城斜街」的说法来自微信公众号「北岳文史研究」。</p>
+     <p class="vsrc">山西文化旅游网也指出：「龟城」在城垣历史中一直存在，「蛇街」一直未见于史料，只是民间对弯巷的称呼。</p>
+    </div>
+   </div>
+   <p class="views-sum">共识：<b>城池像龟、城址地形像龟，有史为据</b>；分歧只在「蛇街」二字。</p>
+  </div>
+
+  <div class="nums">
+   <div class="num"><b>707</b><span>个垛口（1574 年包砖后）</span></div>
+   <div class="num"><b>17</b><span>座敌台，11 座城楼</span></div>
+   <div class="num"><b>4 丈</b><span>城墙高，约 12 米多</span></div>
+   <div class="num"><b>3</b><span>座城门：望恒、平川、引翠</span></div>
+  </div>
+
+  <div class="build" aria-label="修城年表">
+   <div class="red"><b>后唐</b><span>旧城常被水淹，迁到今址</span></div>
+   <div><b>1422</b><span>知州陈渊加高一丈</span></div>
+   <div><b>1566</b><span>知州颜守贤重修</span></div>
+   <div class="red"><b>1574</b><span>城墙包砖，东西门题名</span></div>
+   <div><b>1601</b><span>开南门「引翠」</span></div>
+   <div class="red"><b>1649</b><span>战乱，西门楼被烧</span></div>
+   <div><b>1660</b><span>城外建「顺成街」</span></div>
+   <div class="red"><b>1937</b><span>日军炮轰西门</span></div>
+   <div><b>1993</b><span>省级历史文化名城</span></div>
+  </div>
+
+  <div class="portals" aria-label="三维专题导览">
+   <a class="portal" href="龟城3D.html"><b>🏯 3D 龟城全景与漫游</b><span>20 座重点古建分层拆解、实时天文昼夜天气、州志跑腿任务与第一人称进城逛街。</span></a>
+   <a class="portal" href="浑源龟城_街巷复原规划.html"><b>🗺 古城街巷复原规划</b><span>北八巷、南九巷与关厢商贸区，按「史料证实 / 推断 / 推测」三档证据等级叠加古图核验。</span></a>
+   <a class="portal" href="浑源民居样板_院落.html"><b>🏡 晋北民居院落样板</b><span>一进院、三进大院、窑院、大车店等 11 类院落与铺面，可逐层搭建、揭顶细看、推门入室。</span></a>
+   <a class="portal" href="火炕讲解.html"><b>🔥 北方火炕构造演示</b><span>灶膛、喉眼、落灰坑、炕洞、烟道与封火闸板，11 步剖切动画看懂烧火做饭如何暖炕。</span></a>
+   <a class="portal" href="晋北常见树木.html"><b>🌳 自然环境 · 晋北树木</b><span>杨、柳、榆、国槐、枣五种乡土树种的四季枝干形态与远近分级模型。</span></a>
+   <a class="portal" href="qingyuan/index.html"><b>📷 晴远楼照片与考证</b><span>西关现存清末风罩楼实地照片对比、「回回献宝」砖雕细节与文献交叉核查记录。</span></a>
+  </div>
+ </div>
+</section>
+
+<section id="timeline">
+ <div class="wrap">
+  <div class="kicker">贰 · 两千年时间轴</div>
+  <h2>从代国到今天</h2>
+  <p class="lead">左右滑动。大卡片是重要的转折点。<span class="tlhint">年份前带「约」的，是没有确切年份、只为排序。</span></p>
+  <div class="filters" id="filters"></div>
+  <div class="tl" id="tl"></div>
+ </div>
+</section>
+
+<section id="plates">
+ <div class="wrap">
+  <div class="kicker">叁 · 州志十七图</div>
+  <h2>1763 年的木刻画</h2>
+  <p class="lead">乾隆《浑源州志》卷首共有十七幅木刻版画。前九幅画城池、衙署、学宫、寺庙；后八幅是「神川八景」（图 12 左下角原刻题字已核实为「夕陽返照」）。点开看大图。</p>
+  <div class="gal" id="gal1"></div>
+  <div class="eight">神川八景</div>
+  <div class="eight-intro">
+   <p>浑源素号「神川」，金元时期使用频仍，文辞多以神川来代指浑源。工匠世族孙威、孙公亮、孙拱三世俱被追封为「神川郡公」。</p>
+   <p>迟至明弘治年间，已有「神川八景」之表述，分别是：</p>
+   <ul class="eight-list"><li>磁峡烟雨</li><li>岳顶松风</li><li>夕阳返照</li><li>龙山霁雪</li><li>玉泉寒溜</li><li>柏岩秋色</li><li>神溪夜月</li><li>远峪晴云</li></ul>
+   <p>顺治版《浑源州志》加以详释。明清两代，有不少知州及文士，都对「神川八景」作过诗，共有作过数组。一景一诗，诗景相对。</p>
+   <p class="eight-note">浑源古称神川。只有「神川八景」，从来没有「浑源八景」一说。</p>
+  </div>
+  <div class="eight-poems">
+   <div class="eight-poems-head">明·董锡《神川八咏》<span>董锡，弘治三年任浑源知州，修郡志。诗录自乾隆《浑源州志》卷十·艺文；后世赵之韩、杨述程、释觉同、桂敬顺等多人次韵。</span></div>
+   <div class="poem-grid"><div class="poem"><h4>磁峡烟雨</h4><p><span class="cp">南山峡口势嵯峨，<br>岚气冥濛复涧阿。</span><span class="cp">春晓腾烟迷径路，<br>晚云酿雨洒藤萝。</span><span class="cp">悬空寺上晴偏少，<br>磁峡城头晦亦多。</span><span class="cp">土脉如酥农力尽，<br>年年风景更如何。</span></p></div><div class="poem"><h4>岳顶松风</h4><p><span class="cp">岳祠半插碧霄岑，<br>顶上松风响茂林。</span><span class="cp">昼静不殊仙乐奏，<br>月明无异老龙吟。</span><span class="cp">乾坤影里谁歌吹，<br>呼吸声中自古今。</span><span class="cp">那得登云飞上去，<br>好参造化豁尘襟。</span></p></div><div class="poem"><h4>夕阳返照</h4><p><span class="cp">西沉残日竟茫茫，<br>山有名楼载夕阳。</span><span class="cp">数片晚霞铺异色，<br>几重暮岭弄余光。</span><span class="cp">僧归野寺闻钟急，<br>鸟向疏林待月藏。</span><span class="cp">可是岳灵多胜事，<br>万年返照岂寻常。</span></p></div><div class="poem"><h4>龙山霁雪</h4><p><span class="cp">龙山突出数峰高，<br>晓日曚昽雪未消。</span><span class="cp">玉树分明栽古寺，<br>冰壶恍惚挂青霄。</span><span class="cp">光凝孙户堪频读，<br>清透袁门绝点嚣。</span><span class="cp">山霁雪晴凭一览，<br>吟肩不减灞陵桥。</span></p></div><div class="poem"><h4>玉泉寒溜</h4><p><span class="cp">一道寒流号玉泉，<br>万山山下不知年。</span><span class="cp">派分银汉河中水，<br>清澈冰壶洞里天。</span><span class="cp">命仆煎茶香到骨，<br>题诗渍墨冷为烟。</span><span class="cp">请看活水源头处，<br>霁月光风共渺然。</span></p></div><div class="poem"><h4>柏岩秋色</h4><p><span class="cp">千岩古柏拂苍穹，<br>干结根蟠万石中。</span><span class="cp">金气横空清且冽，<br>翠光欺树郁而葱。</span><span class="cp">晚山雨后重重碧，<br>枫叶霜余片片红。</span><span class="cp">惟有此峰多造化，<br>秋光占断饱清风。</span></p></div><div class="poem"><h4>神溪夜月</h4><p><span class="cp">律吕祠边十亩溪，<br>碧潭万丈漾玻璃。</span><span class="cp">清光下烛波痕静，<br>寒气高腾月影迷。</span><span class="cp">半壑晚云人语歇，<br>五更霜早野乌啼。</span><span class="cp">凭栏不尽今宵兴，<br>笔走龙蛇任我题。</span></p></div><div class="poem"><h4>远峪晴云</h4><p><span class="cp">迢迢峪口散余氛，<br>雨过峰头日又曛。</span><span class="cp">千树影随千树月，<br>半溪晴逐半溪云。</span><span class="cp">昨朝飞去天光近，<br>今日归来霁色分。</span><span class="cp">寄与山灵好收管，<br>商霖变化待东君。</span></p></div></div>
+  </div>
+  <div class="gal" id="gal2"></div>
+ </div>
+</section>
+
+<section id="officials">
+ <div class="wrap">
+  <div class="kicker">肆 · 职官与人物</div>
+  <h2>历任长官与浑源乡贤</h2>
+  <p class="lead">明清浑源为散州，长官称「知州」（从五品），佐以同知、州判、学正、吏目与守备都司。以下据乾隆《浑源州志》卷五「职官」「名宦」及近代史料整理。</p>
+  <div class="filters" id="offFilters"></div>
+  <div class="off-grid" id="offGrid"></div>
+
+  <h3 class="subhead">浑源本土四贤</h3>
+  <div class="off-grid" id="localGrid"></div>
+
+  <details class="roster-box">
+   <summary>展开查阅：《乾隆浑源州志·卷五》元明清知州全表（共 <span id="rosterCount">0</span> 位，支持检索）</summary>
+   <div class="filters" style="margin:14px 0 8px">
+    <button type="button" class="r-btn on" data-dyn="全部">全部</button>
+    <button type="button" class="r-btn" data-dyn="元">元代</button>
+    <button type="button" class="r-btn" data-dyn="明">明代</button>
+    <button type="button" class="r-btn" data-dyn="清">清代</button>
+    <input type="search" id="rosterSearch" class="search-in" placeholder="搜姓名、籍贯、科名或政绩…">
+   </div>
+   <div class="roster-wrap">
+    <table class="roster-tbl">
+     <thead><tr><th style="width:72px">朝代</th><th style="width:110px">姓名</th><th style="width:260px">籍贯 / 出身 / 任期原文</th><th>政绩与备考</th></tr></thead>
+     <tbody id="rosterBody"></tbody>
+    </table>
+   </div>
+  </details>
+ </div>
+</section>
+
+<section id="disasters">
+ <div class="wrap">
+  <div class="kicker">伍 · 祥异与兵防</div>
+  <h2>两千年灾异年表与边塞烽火</h2>
+  <p class="lead">北岳恒山横亘农耕与游牧交界，旱、霜、雹、震与兵燹深刻塑造了浑源的城池形制与社会兴衰。数据源自乾隆《浑源州志》卷二「城池」、卷四「兵制」、卷七「祥异」与光绪《续志》。</p>
+
+  <div class="pop-shock">
+   <div>
+    <b style="color:var(--seal);font-size:18px">戊子—己丑兵燹的人口断崖（1649）</b>
+    <p style="margin:6px 0 0;font-size:14.5px;color:var(--ink2)">顺治六年（1649）姜瓖之变波及浑源，破城后户口凋敝、庐舍焚毁大半。十年后张崇德重编户籍，全州丁口仅余明末的四分之一强。</p>
+   </div>
+   <div>
+    <div class="bar-row"><span>1612 明万历</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><b>12,121 口</b></div>
+    <div class="bar-row"><span>1659 清顺治</span><div class="bar-track"><div class="bar-fill drop" style="width:26.4%"></div></div><b style="color:var(--seal)">3,205 口（-73.6%）</b></div>
+   </div>
+  </div>
+
+  <div class="filters" id="disFilters"></div>
+  <div class="dis-grid" id="disGrid"></div>
+
+  <h3 class="subhead">恒山关隘与历代兵防纪事</h3>
+  <div class="war-grid" id="warGrid"></div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <b>资料来源</b>
+  <ul>
+   <li>乾隆《浑源州志》，清乾隆二十八年（1763）桂敬顺纂修刻本（卷首图版、城池、兵制、职官、风俗、祥异）</li>
+   <li>光绪《浑源州续志》，清光绪七年（1881）贺澍恩纂修刻本（卷首《上帝阁》图、灾荒赈济、物产）</li>
+   <li>曾伟《明清易代之际的方志编纂与地方社会——以浑源州为例》，山西大学中国社会史研究中心</li>
+   <li>韩众城《浑源古城的历史传承及遗存》系列文章；浑源县文物保护利用示范区创建实施方案</li>
+   <li>浑源县人民政府「走进浑源」栏目；大同日报《烽火恒山：浑源抗战血与火的记忆》（2025）</li>
+   <li>上海市政府新闻办 Shanghai Today（李峪牺尊）；高去寻《李峪出土铜器及其相关之问题》</li>
+   <li>完整来源清单见项目文件夹 <code>资料/09_来源总表.md</code></li>
+  </ul>
+  <p>浑源志 · 历史地理与三维复原数字志书 · 2026 年 11 月</p>
+ </div>
+</footer>
+
+<div id="lightbox"><button aria-label="关闭">×</button><img alt=""><p></p></div>
+
+<script src="data.js"></script>
+<script src="hist.js?v=cbdd84e76e"></script>
+<script src="records.js?v=20261127"></script>
+<script>
+// ---------- 龟城热点（21 处，全部绑定 3D 重建模型与共享历史时间线） ----------
+const SPOTS=[
+ {id:'weststreet',b3d:'weststreet',n:'街',x:5,y:44,title:'西关街 · 整体漫游景点',when:'清末至民国前期 · 街貌推定',tag:'可步行漫游',
+  body:'连续铺面、临街穿廊、食肆、客店后院与棚摊，组成可进入的西关商业街。点击下方“3D 看结构”直接步行逛街。',
+  q:'逐户位置、街长和外观均属设计推定，不是1763年的实测商业街。',src:'乾隆州志顺成街记载；韩众城地方史'},
+ {id:'qy',b3d:'qingyuanlou',n:'晴',x:11,y:56.3,title:'晴远楼（清末）',when:'西关方向 · 位置示意',tag:'历史建筑',
+  body:'现存二层砖木小楼，以曲线山墙、拱券窗洞与「回回献宝」砖雕为特色；已加入实地照片比例拟合模型。',
+  q:'这是清末线索建筑叠加示意，不是1763年原图中的建筑符号。具体原址坐标、内部结构和初建年代仍待考证。',src:'县政府保护方案；韩众城地方史；2021年探访照片',
+  subLink:{href:'qingyuan/index.html',label:'实地照片与考证 ▸'}},
+ {id:'w',b3d:'ximen',n:'西',gate:1,x:18,y:49,title:'西门 · 平川门',when:'1574 年题名',tag:'城门',
+  body:'万历二年（1574）城墙包砖时，西门被题名「平川」——面向西边的平川，外设瓮城与内外两重月城。',
+  q:'1649 年姜瓖之乱，西门樓被大火烧毁。1937 年 9 月，日军用大炮轰开的也是这座西门。',src:'乾隆州志卷二；大同日报 2025'},
+ {id:'e',b3d:'dongmen',n:'东',gate:1,x:90,y:49,title:'东门 · 望恒门',when:'1574 年题名',tag:'城门',
+  body:'东门叫「望恒」，意思是望着恒山。门外加了瓮城和月城，都用砖石包砌。',
+  q:'图上东门外半圆形的那一圈，就是瓮城。',src:'乾隆州志卷二'},
+ {id:'s',b3d:'nanmen',n:'南',gate:1,x:53,y:85,title:'南门 · 引翠门',when:'1601 年新开',tag:'城门',
+  body:'浑源城原来只有东、西两座门。万历二十九年（1601），御史崔邦亮才开了南门，取名「引翠」，门外有黑石龟头。',
+  q:'出南门往南走约 4 公里，就是北岳恒山。',src:'乾隆州志卷二'},
+ {id:'b',b3d:'beijige',n:'1',x:53,y:9,title:'北极阁',when:'城北高台 · 龟城虚门',tag:'建筑',
+  body:'龟城不开北门，在北城墙正中筑高台建玄武庙（北极阁），是州志图里画得最高大的建筑。卷首十七图专门有一幅《北极阁》。',
+  q:'北极阁 + 玄武龟城 + 阁后白枸杞「龟尾」：整座城都在讲北方玄武的故事。',src:'乾隆州志图版'},
+ {id:'y',b3d:'yongansi',n:'2',x:65,y:26,title:'永安寺',when:'金代始建 · 元 1315 年建大殿',tag:'国保',
+  body:'元初永安军节度使高定回乡捐资重建，寺名就来自他的官职。主殿「传法正宗殿」建于元延祐二年（1315）。',
+  q:'殿内明代壁画 895 个人物；匾额是元代高僧溥光写的，赵孟頫看了叹服。',src:'澎湃新闻；中国社会科学网'},
+ {id:'t',b3d:'yuanjuesita',n:'3',x:60,y:33,title:'圆觉寺塔',when:'金正隆三年（1158）',tag:'国保',
+  body:'九层八角密檐砖塔，本地人叫「小寺」。寺院格局已按乾隆州志木刻图一并复原。',
+  q:'塔顶有一只铁凤凰，会随风转动，是古代的风向标——它已经转了八百多年。',src:'澎湃新闻；国保档案'},
+ {id:'z',b3d:'zhouzhi',n:'4',x:50,y:37,title:'州治（州衙）',when:'明洪武七年（1374）营建',tag:'衙门',
+  body:'知州等官员处理地方事务的五进公署。州志记张溥营建，卢点增筑望云楼、赵之韩增筑月台，顺治时张崇德加修。',
+  q:'历史卡区分古代营建与近年修复展览，不把今天的全部建筑认作洪武原构。',src:'乾隆州志卷四；浑源县政府报道'},
+ {id:'x',b3d:'wenmiao',n:'5',x:35,y:37,title:'文庙 · 儒学',when:'辽金始建 · 明清州学所在',tag:'国保',
+  body:'祭祀孔子与生员读书应举的庙学建筑群。大成殿五开间歇山琉璃瓦顶，东侧并建州儒学；崇祯间知州原孕岱捐俸扩建并立三座牌坊。',
+  q:'明永乐十二年（1414）乡试，浑源一次考中 4 个举人——州志说全靠学正李敦教得严。已按木刻图与现状精修 24 层 3D 模型。',src:'乾隆州志卷五；国保档案'},
+ {id:'chm',b3d:'chenghuangmiao',n:'隍',x:41.8,y:28,title:'城隍庙',when:'明清州城坛庙 · 乾隆图有载',tag:'坛庙',
+  body:'位于文庙东北、州治西北，乾隆《州城全图》绘出庙前牌楼与前后三进院殿，与州衙阴阳相对。',
+  q:'原建筑今已不存；3D 模型依城图位置及晋北州县城隍庙规制（牌楼、山门、乐楼、献殿、大殿、寝宫）作示意复原。',src:'乾隆州城全图'},
+ {id:'g',b3d:'gulou',n:'6',x:63,y:49,title:'鼓楼',when:'城中心十字券洞楼',tag:'建筑',
+  body:'鼓楼骑在东西大街上，楼下十字券洞走车马。傍晚擂鼓报时，鼓声一响城门就要关。永安寺所在的小巷今天还叫「鼓楼北巷」。',
+  q:'现在的鼓楼是近年在原址重新建起来的。',src:'浑源县政府网站'},
+ {id:'zl',b3d:'zhonglou',n:'9',x:43,y:46,title:'钟楼',when:'明万历以前已建',tag:'建筑',
+  body:'钟楼在大街西段，和东边的鼓楼遥遥相对：清晨撞钟开城门，傍晚擂鼓关城门——「晨钟暮鼓」。',
+  q:'1950 年代钟楼、鼓楼先后拆除，钟楼至今没有复建，只留下「钟楼街」这个名字。',src:'韩众城《浑源古城的历史传承及遗存》'},
+ {id:'pf',b3d:'paifang',n:'10',x:31,y:53,title:'过街牌楼（六座）',when:'乾隆图上出现',tag:'建筑',
+  body:'清代东西大街上横跨着六座过街牌楼，从西门一路排到东门，走在街上要一座接一座从底下穿过。',
+  q:'新中国成立时六座牌楼都已拆掉，匾上写的什么字也没有留下记载。',src:'乾隆州志图；韩众城文'},
+ {id:'c',b3d:'cangfang1',n:'7',x:73,y:37,title:'仓房（东北）',when:'乾隆城图有载',tag:'建筑',
+  body:'州志另记预备仓在州治内、广储仓在永安寺前、义仓在广储仓内；后者由知州张崇德设立。',
+  q:'目前不能将这处图上仓房确定命名为广储仓或义仓，保留位置名称。',src:'乾隆州志卷四及州城全图'},
+ {id:'d',b3d:'dusi',n:'8',x:66,y:72,title:'都司（武官衙门）',when:'清代驻防公署',tag:'军事',
+  body:'管驻军的武官衙门。清代浑源在全州设了 25 个驻兵点，营里有毒虎炮、三眼铳、鸟枪。',
+  q:'乾隆二十八年（1763），都司移驻灵丘，浑源改设守备。',src:'乾隆州志卷四、卷五'},
+ {id:'yh',b3d:'yuhuangge',n:'玉',x:60,y:60,title:'玉皇阁（上帝阁）',when:'明代已有记载 · 光绪专图重修',tag:'坛庙',
+  body:'位于石桥东南，是旧城中央的高阁地标；历代又称昊天上帝阁、上帝阁，3D 模型依光绪《续志》卷首专图复原 28 层建筑群。',
+  q:'它与北城墙上的北极阁是两座不同建筑。',src:'乾隆州志卷八；光绪州续志图考；韩众城文'},
+ {id:'hs',b3d:'huoshenmiao',n:'火',x:78,y:64,title:'火神庙',when:'乾隆城图有载',tag:'坛庙',
+  body:'城图位于东南，地方史记在南营附近，农历八月初三有庙会，并提到鼓楼南巷的庙前戏台。',
+  q:'确切始建、修缮和拆毁年代尚待查证。',src:'乾隆州城全图；韩众城文'},
+ {id:'ms',b3d:'mashenmiao',n:'马',x:38,y:68,title:'马神庙',when:'乾隆城图有载',tag:'坛庙',
+  body:'城图西南标有马神庙；州志文字另记州治南有马王庙，地方史还记有南、北马王庙。',
+  q:'名称和位置需继续比对，不能把多座马王庙的沿革全部套到同一模型。',src:'乾隆州志卷八及城图；韩众城文'},
+ {id:'lm',b3d:'guanshu',n:'吏',x:57,y:42,title:'吏目署',when:'清代方志有载',tag:'官署',
+  body:'州署体系的附属官署；州志记吏目宅在仪门外东，还记有清初殉职吏目周官的事迹。',
+  q:'原地图条目泛称官署，现据城图字样校正名称。',src:'乾隆州志卷四、卷五及城图'},
+ {id:'c2',b3d:'cangfang2',n:'仓',x:63,y:42,title:'仓房（中东）',when:'乾隆城图有载',tag:'建筑',
+  body:'城图中东部的另一处独立仓房，与东北仓房分别建模、分别说明。',
+  q:'具体仓名、仓制与建造年代尚无确证，不直接认定为预备仓或军粮仓。',src:'乾隆州志卷四及州城全图'},
+];
+const box=document.getElementById('mapbox'), card=document.getElementById('card');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- 历史时间线（数据来自 hist.js，与 3D 龟城共用） ----------
+function histHTML(s){
+  const H=(window.HUNYUAN_HISTORY||{})[s.b3d]; let h='';
+  if(H){
+    const sources=H.sources||[];
+    const refs=it=>(it.refs||[]).map(id=>{const n=sources.findIndex(r=>r.id===id);return n<0?'':` <a target="_blank" rel="noopener noreferrer" href="${esc(sources[n].url)}" title="${esc(sources[n].title)}">[${n+1}]</a>`;}).join('');
+    h+='<details class="hist" open><summary>历史时间线</summary><p>'+esc(H.intro)+'</p><ol class="htl">'+H.items.map(it=>`<li class="hk-${esc(it.k)}"><b>${esc(it.t)}</b>${esc(it.s)}${refs(it)}</li>`).join('')+'</ol>'+
+       '<div class="htlk"><i class="hk-build"></i>始建<i class="hk-fix"></i>修缮<i class="hk-ruin"></i>被毁·拆除<i class="hk-now"></i>复建·今天<i class="hk-note"></i>记载</div>'+
+       (sources.length?'<div class="src"><strong>史料与查阅来源</strong><ol>'+sources.map(r=>`<li><a target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">${esc(r.title)}</a><br>${esc(r.note||'')}</li>`).join('')+'</ol></div>':'')+'</details>';
+  }
+  const acts=[];
+  if(s.b3d) acts.push(`<a class="go3d" href="${s.b3d==='weststreet'?'龟城3D.html?scene=weststreet':'龟城3D.html?b='+s.b3d}">3D 看结构 ▸</a>`);
+  if(s.subLink) acts.push(`<a class="go-sub" href="${esc(s.subLink.href)}">${esc(s.subLink.label)}</a>`);
+  if(acts.length) h+=`<div class="card-actions">${acts.join('')}</div>`;
+  return h;
+}
+SPOTS.forEach(s=>{
+  const b=document.createElement('button');
+  b.className='hs'+(s.gate?' gate':''); b.style.left=s.x+'%'; b.style.top=s.y+'%';
+  b.textContent=s.n; b.title=s.title; b.setAttribute('aria-label',s.title);
+  b.onclick=()=>{document.querySelectorAll('.hs').forEach(e=>e.classList.remove('on'));b.classList.add('on');
+    card.innerHTML=`<span class="tag">${esc(s.tag)}</span><h3>${esc(s.title)}</h3><div class="when">${esc(s.when)}</div><p>${esc(s.body)}</p><p class="q">${esc(s.q)}</p>`+histHTML(s)+`<div class="src">出处：${esc(s.src)}</div>`;
+    if(window.innerWidth<900) card.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  box.appendChild(b);
+});
+
+// ---------- 时间轴 ----------
+const EV=window.HY_EVENTS||[];
+const cats=['全部',...new Set(EV.map(e=>e.cat))];
+const fBox=document.getElementById('filters'), tl=document.getElementById('tl');
+let cur='全部';
+function yearTxt(e){const y=e.y<0?('前'+(-e.y)):e.y;return (e.approx?'<small>约</small>':'')+y;}
+function draw(){
+  tl.innerHTML='';
+  EV.filter(e=>cur==='全部'||e.cat===cur).forEach(e=>{
+    const d=document.createElement('div'); d.className='ev'+(e.hi?' hi':'');
+    d.innerHTML=`<span class="c c-${esc(e.cat)}">${esc(e.cat)}</span>${e.img&&e.hi?`<img src="${esc(e.img)}" alt="" loading="lazy">`:''}<div class="y">${yearTxt(e)}</div><div class="lb">${esc(e.label)}</div><div class="tx">${esc(e.text)}</div>`;
+    tl.appendChild(d);
+  });
+}
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c===cur)b.className='on';
+  b.onclick=()=>{cur=c;fBox.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw();};fBox.appendChild(b);});
+draw();
+
+// ---------- 十七图（图 12 经原图左下角版刻核实为「夕陽返照」） ----------
+const PL=['州境全图','州城全图','州治图','学宫图','永安寺','北岳行宫','圆觉寺','北极阁','观音寺双松图','磁峡烟雨','岳顶松风','夕阳返照','龙山霁雪','玉泉寒溜','柏岩秋色','神溪夜月','远峪晴云'];
+const lb=document.getElementById('lightbox');
+PL.forEach((n,i)=>{
+  const f=document.createElement('figure'); const src=`img/plate_${String(i+1).padStart(2,'0')}.jpg`;
+  f.innerHTML=`<img src="${src}" alt="${n}" loading="lazy"><figcaption>${n}<i>图${i+1}</i></figcaption>`;
+  f.onclick=()=>{lb.querySelector('img').src=src;lb.querySelector('p').textContent=`乾隆《浑源州志》图${i+1} · ${n}`;lb.classList.add('on');};
+  document.getElementById(i<9?'gal1':'gal2').appendChild(f);
+});
+lb.onclick=e=>{if(e.target!==lb.querySelector('img'))lb.classList.remove('on');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on');});
+
+// ---------- 肆 · 历任长官与乡贤 ----------
+(()=>{
+  const R=window.HY_RECORDS; if(!R) return;
+  const offF=document.getElementById('offFilters'), offG=document.getElementById('offGrid');
+  const dyns=['全部','明','清','民国']; let dCur='全部';
+  function renderOff(){
+    offG.innerHTML=R.notableOfficials.filter(o=>dCur==='全部'||o.dynasty===dCur).map(o=>
+      `<article class="off-card"><div class="off-top"><b>${esc(o.name)}</b><span class="off-badge">${esc(o.badge)}</span></div>`+
+      `<div class="off-meta">${esc(o.dynasty)} · ${esc(o.title)}${o.origin?' · '+esc(o.origin):''}${o.degree?' · '+esc(o.degree):''}｜${esc(o.tenure)}</div>`+
+      `<p class="off-story">${esc(o.story)}</p></article>`
+    ).join('');
+  }
+  dyns.forEach(d=>{const b=document.createElement('button');b.textContent=d==='全部'?'全部人物':d+'代';if(d===dCur)b.className='on';
+    b.onclick=()=>{dCur=d;offF.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderOff();};offF.appendChild(b);});
+  renderOff();
+
+  document.getElementById('localGrid').innerHTML=R.locals.map(l=>
+    `<article class="off-card"><div class="off-top"><b>${esc(l.name)}</b><span class="off-badge">${esc(l.era)}</span></div>`+
+    `<div class="off-meta">${esc(l.role)}</div><p class="off-story">${esc(l.story)}</p><div class="off-meta">来源：${esc(l.src)}</div></article>`
+  ).join('');
+
+  // 知州全表检索
+  let rDyn='全部', rKw='';
+  const rBody=document.getElementById('rosterBody'), rCnt=document.getElementById('rosterCount');
+  rCnt.textContent=R.roster.length;
+  function renderRoster(){
+    const kw=rKw.trim().toLowerCase();
+    const list=R.roster.filter(r=>(rDyn==='全部'||r.dynasty===rDyn)&&(!kw||(r.name+r.raw+r.tenure+r.deed).toLowerCase().includes(kw)));
+    rBody.innerHTML=list.map(r=>`<tr><td>${esc(r.dynasty)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.raw)}</td><td>${esc(r.deed||'—')}</td></tr>`).join('')||
+      '<tr><td colspan="4" style="color:var(--muted)">没有匹配的条目</td></tr>';
+  }
+  document.querySelectorAll('.r-btn').forEach(b=>{b.onclick=()=>{rDyn=b.dataset.dyn;document.querySelectorAll('.r-btn').forEach(x=>x.classList.toggle('on',x===b));renderRoster();};});
+  document.getElementById('rosterSearch').oninput=e=>{rKw=e.target.value;renderRoster();};
+  renderRoster();
+
+  // ---------- 伍 · 灾异与兵防 ----------
+  const ICON={'地震':'🌍','水灾':'🌊','旱灾':'🌵','饥荒':'🍚','霜冻':'❄️','冰雹':'🧊','大风':'🌪️','山崩':'⛰️','火灾':'🔥','疫病':'🦠','蝗灾':'🦗','兵灾':'⚔️','祥异':'✨','异象':'🐄','天象':'☄️'};
+  const groupOf=t=>t==='地震'?'地震':(t==='水灾'||t==='旱灾'||t==='饥荒')?'水旱饥荒':(t==='霜冻'||t==='冰雹'||t==='大风'||t==='山崩')?'气象山崩':t==='兵灾'?'兵灾人祸':'疫蝗与祥异';
+  const disCats=['全部','地震','水旱饥荒','气象山崩','疫蝗与祥异','兵灾人祸']; let disCur='全部';
+  const disF=document.getElementById('disFilters'), disG=document.getElementById('disGrid');
+  function renderDis(){
+    disG.innerHTML=R.disasters.filter(d=>disCur==='全部'||groupOf(d.type)===disCur).map(d=>
+      `<article class="dis-card${d.type==='兵灾'?' human':''}"><div class="dis-head"><b>${ICON[d.type]||'📌'} ${d.year}</b><span class="dis-type">${esc(d.type)}</span></div>`+
+      `<div class="dis-era">${esc(d.era)}</div><div style="font-size:14.5px">${esc(d.summary)}</div></article>`
+    ).join('');
+  }
+  disCats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c===disCur)b.className='on';
+    b.onclick=()=>{disCur=c;disF.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderDis();};disF.appendChild(b);});
+  renderDis();
+
+  document.getElementById('warGrid').innerHTML=R.wars.map(w=>
+    `<article class="war-card"><div class="wy">${esc(w.year)} · ${esc(w.tag)}</div><h4>${esc(w.title)}</h4><p>${esc(w.text)}</p><small>依据：${esc(w.src)}</small></article>`
+  ).join('');
+})();
+</script>
+<script src="commerce.js?v=20261111b"></script>
+</body>
+</html>

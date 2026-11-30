@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>浑源民居 · 全城试验（远近分级）</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#ui{position:fixed;left:14px;top:14px;width:330px;background:rgba(30,26,22,.82);color:#f1e8d6;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6}
+#ui h1{font-size:16px;margin:0 0 6px}#ui input{width:100%}
+button{background:#5b2f20;color:#f6ead0;border:1px solid #8a5a3c;border-radius:5px;padding:5px 10px;margin:4px 6px 4px 0;cursor:pointer;font-size:13px}
+#stats{font-size:12px;opacity:.9;margin-top:6px}
+</style></head><body>
+<div id="ui"><h1>浑源民居 · 全城试验</h1>
+几十座院子一起摆：远处是简模（实例化一次画完），镜头附近 8 座自动换成精模。看看你的电脑跑得动不动。<br>
+时辰：<span id="timeLabel"></span><input id="time" type="range" min="5" max="23" step="0.25" value="14">
+<button id="down">落到街上</button><button id="up">回到高处</button>
+<div id="stats"></div>
+<div style="opacity:.7;font-size:12px">左键转、右键平移、滚轮缩放；WASD 移动（Shift 快）。网址加 ?rows=12 可以摆更多排。</div></div>
+<script>/*BUNDLE*/</script>
+</body></html>

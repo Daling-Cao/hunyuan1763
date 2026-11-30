@@ -1,0 +1,27 @@
+.commerce-area{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.trade-fill{fill:#bd8138;fill-opacity:.18;stroke:#a16722;stroke-width:5;stroke-dasharray:13 11;stroke-linejoin:round}
+.trade-street{fill:none;stroke:#bf8b42;stroke-opacity:.35;stroke-width:27;stroke-linecap:round}
+.trade-route{fill:none;stroke:#a56c32;stroke-width:4;stroke-dasharray:9 12;opacity:.7}
+.trade-market{fill:#bc7e33;fill-opacity:.25;stroke:#a16722;stroke-width:3;stroke-dasharray:9 8}
+.trade-caption rect{fill:#fff7e7;fill-opacity:.95;stroke:#bda176;stroke-width:2}
+.trade-caption text{font-family:var(--serif);font-size:28px;fill:#684a24;font-weight:700}
+.trade-caption text.trade-sub{font-size:21px;font-weight:400}
+.mapbox .hs{z-index:4}
+.commerce-pin{position:absolute;transform:translate(-50%,-50%);z-index:3;border:0;background:transparent;padding:0;width:68px;cursor:pointer;font-family:var(--serif);color:#513b20;filter:drop-shadow(0 2px 2px #fff6e6)}
+.commerce-pin svg{display:block;width:62px;height:60px;margin:auto}
+.commerce-pin span{display:block;width:max-content;max-width:110px;margin:-7px auto 0;padding:1px 5px;border:1px solid #b99a6a;border-radius:3px;background:#fff6e6;font-size:12px;font-weight:bold;white-space:nowrap}
+.commerce-pin:hover,.commerce-pin.on{filter:drop-shadow(0 0 4px #b87125)}
+.commerce-pin.on span{background:#80521f;color:#fff9ec}
+.commerce-tools{margin-top:12px;border:1px solid var(--line);background:#fff8ec;border-radius:6px;padding:12px 14px;color:var(--ink2);font-size:13px}
+.commerce-tools label{font-size:14px;font-weight:bold;color:#795124;cursor:pointer}
+.commerce-tools input{accent-color:#95682f;margin-right:6px}
+.commerce-tools p{margin:7px 0 10px;line-height:1.6;color:#867760}
+.commerce-tools button{font:inherit;cursor:pointer;border:1px solid #c7b38e;background:#fffdf5;color:#795124;border-radius:4px;padding:4px 9px}
+.commerce-tools button:hover,.commerce-tools button.on{background:#80521f;color:#fff9ec}
+.commerce-about{float:right}
+.commerce-list{display:flex;gap:6px;flex-wrap:wrap}
+.commerce-list[hidden]{display:none}
+.commerce-go3d{display:inline-block;margin-top:10px;color:#80521f;font-weight:bold}
+.commerce-hidden .commerce-area,.commerce-hidden .commerce-pin{display:none}
+.commerce-pin:focus-visible,.commerce-tools button:focus-visible{outline:3px solid #80521f;outline-offset:3px}
+@media(max-width:600px){.commerce-pin{width:42px}.commerce-pin svg{width:38px;height:38px}.commerce-pin span{font-size:9px;padding:0 2px;margin-top:-4px}.commerce-tools{padding:10px}.commerce-tools label{font-size:12px}.commerce-tools p{font-size:12px}.commerce-about{font-size:11px!important}}

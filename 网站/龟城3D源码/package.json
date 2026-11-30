@@ -1,0 +1,28 @@
+{
+  "name": "hunyuan1763",
+  "version": "1.0.0",
+  "description": "浑源 1763：按乾隆《浑源州志》（1763）复原的浑源州城三维网站",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Daling-Cao/hunyuan1763.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:minju-pages": "node 民居样板/build.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "esbuild": "^0.24.0",
+    "meshoptimizer": "^0.22.0",
+    "three": "0.170.0",
+    "three-mesh-bvh": "0.8.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

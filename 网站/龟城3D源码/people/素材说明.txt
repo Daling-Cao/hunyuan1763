@@ -1,0 +1,23 @@
+人物素材来源
+============
+Quaternius「Ultimate Animated Character Pack」
+https://quaternius.com/packs/ultimatedanimatedcharacter.html
+许可：CC0 1.0 公共领域（可商用、可修改、不必署名）
+
+本文件夹里的 GLB 是处理过的版本：
+- 每个人物只保留网格和骨骼（*_Male / *_Female 等 17 个）；
+- 动作单独存两份：anim_M.glb（男）、anim_F.glb（女），含 Idle 站立、Walk 走、Run 跑、Walk_Carry、PickUp；
+- 用 gltf-transform 压缩（quantize + meshopt）。
+上色、去掉安全帽和礼帽、主角的瓜皮帽都在 src/people.js 里做，不改素材本身。
+换人物或加人物：把新 GLB 放进来，在 src/people.js 的 VARIANTS 里加一行，再运行 python build.py。
+
+2026-11-17 补充
+- anim_M / anim_F 多存了几个动作：Run_Carry、Jump（小孩蹦跳）、Victory。
+- 牲口：animal_Horse.glb、animal_Donkey.glb，来自 Quaternius「Ultimate Animated Animals」（CC0），
+  保留 Idle、Walk、Eating、Gallop 四个动作。马车、驴车的车身、独轮车、扁担挑子是 src/streetProps.js 里用盒子拼的。
+
+2026-11-17 补充（玩法）
+- item_*.glb：兵器、盾牌，来自 KayKit「Character Pack: Adventurers」（Kay Lousberg，CC0）
+  https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  单手剑、双手大剑、手斧、大斧、匕首、长棍、手弩、圆盾、方盾、纹章盾、狼牙盾。
+- anim_M / anim_F 又加了 Death（摔倒，倒放 = 爬起来）、Punch（推人）、SwordSlash（挥砍）、RecieveHit。

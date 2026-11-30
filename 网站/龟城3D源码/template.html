@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浑源龟城 · 3D 重建</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b1a18;font-family:"Noto Serif SC","Songti SC","SimSun","STSong",serif;color:#2b2118}
+  #app{position:fixed;inset:0}
+  #lighting-preview{left:50%;bottom:20px;transform:translateX(-50%);padding:10px 14px;width:min(340px,84vw);z-index:12}
+  #lighting-preview h2{font-size:16px;margin:0 0 6px}
+  #lighting-preview p{font-size:13px;margin:0}
+  #lighting-preview .row button{font-size:13px}
+  .lightingPreview > :not(#app):not(#lighting-preview){display:none!important}
+  .lightingPreview #app .labels{display:none}
+  :root{--env-height:36px}
+  #hunyuan-env{position:fixed;inset:0 0 auto;height:var(--env-height);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0 18px;z-index:6;background:#30251c;color:#fff4dc;border-bottom:1px solid #9f8155;font-size:13px;line-height:1.4}
+  #hunyuan-env div{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  #hunyuan-env strong,#hunyuan-clock{color:#f2d39a}
+  #hunyuan-clock{font-variant-numeric:tabular-nums}
+  #dayNight{gap:0!important;border:1px solid #9f8155;border-radius:14px;overflow:hidden}
+  #dayNight button{all:unset;cursor:pointer;padding:1px 9px;font-size:12px;color:#e0cba9}
+  #dayNight button+button{border-left:1px solid #6d5636}
+  #dayNight button.on{background:#f2d39a;color:#30251c;font-weight:600}
+  #hunyuan-env a{color:#e0cba9;font-size:11px;text-underline-offset:2px}
+  @media (max-width:700px){
+    :root{--env-height:94px}
+    #hunyuan-env{flex-direction:column;gap:3px;font-size:12px}
+    #walkmode{margin-top:46px}
+  }
+  .labels{position:absolute;inset:0;pointer-events:none}
+  .lbl{pointer-events:auto;cursor:pointer;font-size:13px;padding:3px 8px;border-radius:3px;background:rgba(250,244,230,.88);border:1px solid #8b6b3d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .stname{pointer-events:none;color:#3a2412;font-size:12px;font-weight:bold;letter-spacing:1px;white-space:nowrap;text-shadow:0 0 3px #fff6e2,0 0 3px #fff6e2,0 0 2px #fff6e2}
+  .stname.main{font-size:15px;letter-spacing:4px}.stname.market{font-size:13px;color:#6b2a10}.stname.alley{font-size:11px;font-weight:normal;opacity:.9}
+  .stname small{display:block;font-size:9px;font-weight:normal;text-align:center;opacity:.75;letter-spacing:0}
+  .lbl.spot{font-size:11px;padding:1px 6px;opacity:.92}
+  .lbl.spot.rich{background:rgba(212,160,23,.88);color:#3a2408;border-color:#8a6510;font-weight:bold}
+  .lbl.spot.fam{background:rgba(44,62,143,.85);color:#f3eedd;border-color:#1d2a66}
+  .lbl.spot.mkt{background:rgba(160,82,30,.88);color:#fff4d6;border-color:#6b3510}
+  .lbl.minor{font-size:11px;opacity:.8;border-color:#b9a27a}
+  .lbl.gate{background:rgba(64,44,30,.88);color:#f5e7c8;border-color:#d4a85a}
+  .lbl.main{background:#9b2a1c;color:#fff4d6;border:1px solid #f0c45a;font-size:15px;font-weight:bold;animation:pulse 2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(240,196,90,.35)}}
+  .panel{position:fixed;background:rgba(246,238,220,.94);border:1px solid #8b6b3d;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+  /* 顶栏：左边标题 + 「☰ 名录」，右边「☰ 菜单」；名录和控制键平时收起，点开才出来 */
+  #topL{position:fixed;left:12px;top:calc(var(--env-height) + 10px);display:flex;gap:8px;align-items:stretch;z-index:5}
+  #title{position:static;padding:5px 12px}
+  #title h1{margin:0;font-size:16px;letter-spacing:1px;color:#7a2216;white-space:nowrap}
+  #title p{margin:2px 0 0;font-size:11px;color:#5b4a36;white-space:nowrap}
+  .burger{width:auto;margin:0;padding:6px 12px;font-size:15px;font-weight:bold;color:#7a2216;background:rgba(246,238,220,.94);border:1px solid #8b6b3d;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.3);white-space:nowrap}
+  .burger b{font-size:18px;vertical-align:-1px;margin-right:4px}
+  body.listOpen #bListMenu,body.ctrlOpen #bCtrlMenu,body.streetOpen #bStreetMenu{background:#9b2a1c;color:#fff4d6}
+  #streetWrap{left:12px;top:calc(var(--env-height) + 64px);width:230px;max-height:calc(100vh - var(--env-height) - 90px);display:none;flex-direction:column;padding:8px 0;z-index:4}
+  body.streetOpen #streetWrap{display:flex}
+  #streetList{overflow:auto;padding:0 6px}
+  #streetHint{font-size:11px;color:#7a5a32;padding:0 12px 4px;line-height:1.5}
+  .item.st i.guess{color:#b07a2a;border-color:#d8b47a}
+  #bCtrlMenu{position:fixed;right:12px;top:calc(var(--env-height) + 60px);z-index:5}
+  /* ===== 精简界面（2026-11-29）：顶上只有 标题 · 🔍找地方 · 🚶逛城 · 🎮游戏；调试的东西 ?debug=1 才出现 ===== */
+  body:not(.debug) #bCtrlMenu,body:not(.debug) .dbg{display:none!important}
+  #title{cursor:pointer} #title:hover h1{text-decoration:underline}
+  #modeBtns{position:fixed;right:12px;top:calc(var(--env-height) + 10px);z-index:5;display:flex;gap:8px}
+  #modeBtns button{font-size:16px;font-weight:bold;padding:8px 16px}
+  #bGameTop{background:#9b2a1c;color:#fff4d6;border-color:#6e1d13}
+  #bWalkTop .b{display:none} body.walk #bWalkTop .a{display:none} body.walk #bWalkTop .b{display:inline}
+  body.findOpen #bFind{background:#9b2a1c;color:#fff4d6}
+  #findWrap{left:12px;top:calc(var(--env-height) + 64px);width:250px;max-height:calc(100vh - var(--env-height) - 90px);display:none;flex-direction:column;padding:8px 0;z-index:6}
+  body.findOpen #findWrap{display:flex}
+  #findQ{margin:0 10px 6px;padding:7px 10px;border:1px solid #b9a27a;border-radius:5px;font-size:14px;background:#fffaf0}
+  #findBody{overflow-y:auto;flex:1}
+  #findWrap .fsec{padding:6px 12px 2px;font-size:12px;color:#fff4d6;background:#7a5a32;margin-top:4px}
+  #findWrap .item.nomatch,#findWrap .grp.nomatch{display:none}
+  #bGear{position:fixed;left:12px;bottom:28px;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid #8b6b3d;background:rgba(246,238,220,.94);font-size:18px;cursor:pointer;padding:0}
+  #gearPanel{left:12px;bottom:70px;display:none;flex-direction:column;gap:4px;padding:8px;width:150px;z-index:6}
+  body.gearOpen #gearPanel{display:flex} #gearPanel button{margin:0}
+  body.walk #bGear,body.walk #gearPanel{display:none!important}
+  #cardActs{display:none;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+  body.tower #cardActs{display:flex}
+  #cardActs button{width:auto;margin:0;padding:5px 11px;font-size:13px;border-radius:14px}
+  #cardActs button.on{background:#9b2a1c;color:#fff4d6;border-color:#6e1d13}
+  #layerBar{display:none;align-items:center;gap:8px;margin:2px 0 6px}
+  body.tower.layers #layerBar{display:flex}
+  #layerBar input{flex:1;accent-color:#9b2a1c} #layerBar button{width:34px;margin:0;padding:3px 0}
+  #layerBar span{font-size:12px;color:#7a5a32;min-width:48px;text-align:right}
+  .lbl.main{font-size:13px!important;animation:none!important;padding:2px 8px!important}
+  #hint{animation:hintFade 10s forwards} @keyframes hintFade{0%,70%{opacity:1}100%{opacity:0}}
+  #loading{bottom:10px!important;right:auto!important;left:50%;transform:translateX(-50%);font-size:12px;padding:3px 12px}
+  body.game #bFind,body.game #modeBtns,body.game #findWrap,body.game #bGear,body.game #gearPanel{display:none!important}
+  #ctrl .gamebtn{background:#9b2a1c;color:#fff4d6;font-weight:bold;border-color:#6e1d13}
+  #gameBar{display:none;position:fixed;right:12px;top:calc(var(--env-height) + 10px);z-index:7;flex-wrap:wrap;gap:4px;max-width:min(560px,92vw);padding:6px;justify-content:flex-end}
+  body.game #gameBar{display:flex}
+  #gameBar button{width:auto;margin:0;padding:5px 10px;font-size:13px}
+  #gameBar button.exit{background:#5a4636;color:#fff4d6}
+  #gameBar kbd,#gameHelp kbd{display:inline-block;min-width:14px;padding:0 4px;margin:0 1px;border:1px solid #8b6b3d;border-radius:3px;background:#fffaf0;font:12px/1.4 monospace;color:#3a2a1a;text-align:center}
+  body.game #title,body.game #bListMenu,body.game #bStreetMenu,body.game #bCtrlMenu,body.game #ctrl,body.game #listWrap,body.game #streetWrap,body.game #walkmode,body.game .hy-home{display:none!important}
+  body:not(.game) #questHud{display:none!important}
+  #gameHelp{display:none;position:fixed;inset:0;z-index:30;background:rgba(20,14,10,.55);align-items:center;justify-content:center}
+  #gameHelp.open{display:flex}
+  #gameHelp .gh{width:min(860px,94vw);max-height:88vh;overflow:auto;padding:18px 22px;position:static}
+  #gameHelp h2{margin:0 0 6px;color:#7a2216;font-size:22px}
+  #gameHelp h3{margin:8px 0 4px;font-size:16px;color:#7a2216}
+  #gameHelp .lead{margin:0 0 8px;font-size:15px}
+  #gameHelp .ghgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+  @media(max-width:700px){#gameHelp .ghgrid{grid-template-columns:1fr}}
+  #gameHelp ul{margin:0;padding-left:18px;font-size:14px;line-height:1.75}
+  #gameHelp .note{margin:10px 0 0;padding:8px 12px;background:#f3e3c3;border-radius:5px;font-size:13.5px;line-height:1.6}
+  #gameHelp .ghbtn{display:flex;gap:10px;justify-content:center;margin-top:12px}
+  #gameHelp .ghbtn button{width:auto;padding:8px 22px;font-size:15px;margin:0}
+  #gameHelp #gameStart{background:#9b2a1c;color:#fff4d6;font-weight:bold}
+  #ctrl{right:12px;top:calc(var(--env-height) + 54px);padding:10px 12px;width:178px;max-height:calc(100vh - var(--env-height) - 70px);overflow-y:auto;display:none;z-index:4}
+  body.ctrlOpen #ctrl{display:block}
+  #ctrl h3{margin:8px 0 6px;font-size:12px;color:#7a5a32;border-bottom:1px dashed #b9a27a;padding-bottom:3px}
+  #ctrl h3:first-child{margin-top:0}
+  button{font-family:inherit;display:block;width:100%;margin:4px 0;padding:7px 8px;font-size:14px;cursor:pointer;background:#fffaf0;color:#3a2a1a;border:1px solid #a88a5c;border-radius:4px}
+  button:hover{background:#f3e3c3}
+  button.on{background:#9b2a1c;color:#fff4d6;border-color:#6f1c12}
+  .row{display:flex;gap:6px}.row button{flex:1}
+  
+  #card{left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,86vw);padding:12px 18px}
+  #card.hide{display:none}
+  #card{max-height:38vh;display:flex;flex-direction:column}
+  #card.mini #paneHist,#card.mini #paneStruct{display:none!important}
+  #card.mini #tabs{margin-bottom:-6px;border:0}
+  #tabs{display:flex;gap:6px;align-items:center;margin:-4px 0 8px;border-bottom:1px solid #d9c7a3;padding-bottom:6px}
+  .tab{width:auto;display:inline-block;margin:0;padding:3px 14px;font-size:13px;white-space:nowrap;flex-shrink:0}
+  .tab.on{background:#9b2a1c;color:#fff4d6;border-color:#6f1c12}
+  #bname{margin-left:auto;flex:1;text-align:right;font-size:12px;line-height:1.4;color:#7a5a32}
+  #paneHist,#paneStruct{overflow:auto}
+  #paneHist{padding-left:8px}
+  #card.hist #paneStruct,#card:not(.hist) #paneHist{display:none}
+  #card.notabs #tabs{display:none}
+  #intro{margin:0 0 8px;font-size:14px;line-height:1.7}
+  #tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid #d9c7a3}
+  #tl li{position:relative;margin:0 0 8px;font-size:13.5px;line-height:1.6}
+  #tl li::before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid #f6eedc}
+  #tl b{display:block;font-size:12.5px;color:var(--c)}
+  #tl a,#histSources a{color:#704521;text-decoration:underline;text-underline-offset:2px}
+  #hextra h4{margin:12px 0 4px;font-size:14px;color:#7a2c18}
+  #hextra p,#hextra li{font-size:13.5px;line-height:1.65;margin:0 0 6px}
+  #hextra ol{padding-left:20px;margin:4px 0}
+  #hextra ul{padding-left:16px;margin:3px 0;list-style:'· '}
+  #hextra .hd-it,#hextra .hd-sum{color:#5d4a33}
+  #hextra .hd-note{font-size:12px;color:#7a6a55}
+  #histSources{margin-top:12px;padding-top:9px;border-top:1px dashed #c9b48c;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+  #histSources ol{margin:5px 0;padding-left:20px}
+  #histSources li{margin:0 0 7px}
+  #histSources small{display:block;color:#7a6a55;font-size:11px;line-height:1.5}
+  .k-build{--c:#2f7a4b}.k-fix{--c:#2c5f86}.k-ruin{--c:#b3341f}.k-now{--c:#b8860b}.k-note{--c:#7a6a55}
+  #legend{font-size:11px;color:#7a6a55;margin-top:4px}
+  #legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin:0 3px 0 8px;vertical-align:0}
+  #cardH{display:flex;justify-content:space-between;align-items:baseline}
+  #cardT{font-size:19px;font-weight:bold;color:#7a2216}
+  #cardN{font-size:12px;color:#7a5a32}
+  #cardD{margin-top:6px;font-size:14px;line-height:1.65}
+  #title a{color:#9b2a1c}
+  #prog{margin-top:4px;height:4px;background:#e3d6ba;border-radius:3px;overflow:hidden}
+  #progressBar{height:100%;background:#9b2a1c;width:0}
+  #progress{display:none}
+  #listWrap{left:12px;top:calc(var(--env-height) + 64px);width:210px;max-height:calc(100vh - var(--env-height) - 90px);display:none;flex-direction:column;padding:8px 0;z-index:4}
+  body.listOpen #listWrap{display:flex}
+  #listToggle{display:none}
+  #listProg{font-size:12px;color:#7a5a32;padding:0 12px 4px}
+  #list{overflow:auto;padding:0 6px}
+  .grp{font-size:11px;color:#7a5a32;margin:8px 6px 3px;border-bottom:1px dashed #b9a27a}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:13px;border-radius:3px;cursor:pointer}
+  .item:hover{background:#efe1c4}
+  .item i{font-style:normal;font-size:10px;color:#9b8b70;border:1px solid #c9b48c;border-radius:2px;padding:0 4px}
+  .item.done i{background:#9b2a1c;color:#fff4d6;border-color:#9b2a1c}
+  .item.sel{background:#e6cfa4;font-weight:bold}
+  body:not(.tower) .tw{opacity:.45;pointer-events:none}
+  #ctrl h3 small{font-weight:normal;color:#a08a66}
+  #prompt{position:fixed;left:50%;top:62%;transform:translateX(-50%);background:rgba(30,22,16,.85);color:#fff4d6;padding:8px 18px;border-radius:6px;font-size:16px;border:1px solid #d4a85a}
+  #prompt b{display:inline-block;background:#fff4d6;color:#3a2a1a;border-radius:4px;padding:0 8px;margin:0 4px}
+  #prompt.hide{display:none}
+  #loading{position:fixed;right:16px;bottom:16px;background:rgba(30,22,16,.8);color:#f1e3c4;padding:6px 14px;border-radius:6px;font-size:13px;pointer-events:none}#loading.hide{display:none}
+  #walkhint{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,22,16,.75);color:#f1e3c4;padding:6px 16px;border-radius:6px;font-size:13px}
+  body.walk #walkhint{display:block}body.walk #hint,body.walk #title p,body.walk #prog,body.walk #progress{display:none}
+  body.walk #bWalk{background:#9b2a1c;color:#fff4d6}
+  body.walk #bWalkB{opacity:1;pointer-events:auto}
+  #walkmode{display:none;position:fixed;left:50%;top:calc(var(--env-height) + 12px);transform:translateX(-50%);background:rgba(30,22,16,.8);color:#f1e3c4;padding:6px 16px;border-radius:6px;font-size:13.5px}
+  body.walk #walkmode{display:block} #walkmode a{color:#ffd27a;cursor:pointer;text-decoration:underline}
+  #hint{position:fixed;left:16px;bottom:8px;font-size:11px;color:#e9dcc2;text-shadow:0 1px 2px #000}
+  @media (max-width:800px){#title p{display:none}}
+  /* 步行时鼠标锁定：屏幕中间一个小准星，点它对准的门就能开关 */
+  #aim{display:none;position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff4d6;box-shadow:0 0 0 1.5px rgba(30,22,16,.7);pointer-events:none}
+  body.walk.locked #aim{display:block}
+  #lockhint{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(30,22,16,.8);color:#fff4d6;padding:10px 20px;border-radius:6px;font-size:15px;border:1px solid #d4a85a;pointer-events:none}
+  body.walk:not(.locked):not(.listOpen):not(.ctrlOpen):not(.streetOpen):not(.findOpen):not(.pad) #lockhint{display:block}
+  /* 接了手柄：不提示锁鼠标，底下换成手柄的按键说明 */
+  #padhint{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(30,22,16,.75);color:#f1e3c4;padding:6px 16px;border-radius:6px;font-size:13px;max-width:92vw;text-align:center}
+  body.walk.pad #padhint{display:block} body.walk.pad #walkhint{display:none}
+  body.pad:not(.walk) #padhint{display:block} body.pad:not(.walk) #padhint::before{content:'按 Options/Menu 开始逛城 · ';}
+  body.walk.locked #walkmode a{pointer-events:none}
+</style>
+</head>
+<body><style>.hy-home{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:6px 18px;border-radius:999px;background:rgba(48,37,28,.9);color:#f6e7c8;border:1px solid #9f8155;font:14px/1.3 "Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;letter-spacing:.06em;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}.hy-home:hover{background:#b3341f;border-color:#b3341f;color:#fff}.hy-home{top:calc(var(--env-height,0px) + 10px)}body.walk .hy-home{opacity:.55}</style><a class="hy-home" href="index.html">← 回浑源志首页</a>
+<div id="app"></div>
+<aside id="lighting-preview" class="panel" hidden>
+  <h2>耕读传家 · 夜景灯光样板</h2>
+  <p>切换灯笼，比较门框、牌匾和石阶受光的变化。</p>
+  <div class="row"><button id="bPreviewLamp" aria-pressed="true">熄灯对比</button><button id="bPreviewClose">返回古城</button></div>
+</aside>
+<header id="hunyuan-env" aria-label="浑源当地时间与天气">
+  <div><strong>浑源当地</strong> <span id="hunyuan-date"></span> <time id="hunyuan-clock"></time></div>
+  <div><span id="hunyuan-lunar"></span> <strong id="hunyuan-shichen"></strong></div>
+  <div id="dayNight" role="group" aria-label="白天 / 夜晚"><button data-daynight="day" title="一直显示白天">☀ 白天</button><button data-daynight="night" title="一直显示夜晚">🌙 夜晚</button><button data-daynight="sync" title="跟浑源当地时间同步">🕐 同步</button></div>
+  <div><span id="hunyuan-weather">正在获取天气…</span> <a href="https://open-meteo.com/">Open-Meteo</a></div>
+</header>
+<div id="topL"><div id="title" class="panel">
+  <h1>浑源龟城 · 3D 重建</h1>
+  <p>依乾隆《浑源州志》州城全图（1763）一座一座重建</p>
+  <div id="prog"><div id="progressBar"></div></div><div id="progress"></div>
+</div><button id="bFind" class="burger" title="古建筑、街巷：点一下就过去"><b>🔍</b>找地方</button><button id="bListMenu" class="burger dbg"><b>☰</b>名录</button><button id="bStreetMenu" class="burger dbg"><b>☰</b>街巷</button></div>
+<div id="modeBtns"><button id="bWalkTop" class="burger"><span class="a">🚶 逛城</span><span class="b">↩ 回全景</span></button><button id="bGameTop" class="burger">🎮 游戏</button></div>
+<button id="bCtrlMenu" class="burger" title="调试菜单（?debug=1）"><b>☰</b>调试</button>
+<div id="ctrl" class="panel">
+  <h3>视角</h3>
+  <div class="row"><button id="bCity">古城全景</button><button id="bTower">进入建筑</button></div>
+  <button id="bWalk">🚶 逛城 · 空城随便走</button>
+  <button id="bWestStreet">进入西关街 · 步行逛街</button>
+  <button id="bWestOverview">西关街 · 整体鸟瞰</button>
+  <button id="bWalkB" class="tw">🚶 走进这座建筑</button>
+  <h3>建筑结构 <small>（选中已重建的建筑）</small></h3>
+  <button id="bExplode" class="tw">拆解（爆炸图）</button>
+  <button id="bPlay" class="tw">▶ 逐层搭建</button>
+  <div class="row tw"><button id="bPrev">◀ 上一层</button><button id="bNext">下一层 ▶</button></div>
+  <button id="bCut" class="tw">剖开看内部</button>
+  <button id="bRot">自动旋转</button>
+  <button id="bGlb" class="tw">导出 GLB 模型</button>
+  <h3>场景</h3>
+  <button id="bLightingPreview">夜景灯光样板</button>
+  <p style="font-size:11px;line-height:1.5">清末街巷夜景为推定复原。公用油灯的布点暂无浑源本地记载。</p>
+  <button id="bCommerce">城内商业街 · 食肆与商铺</button>
+  <button id="bCommerceWest">西关街 · 整体街区</button>
+  <button id="bNPCs" class="on">街上人物 · 显示中</button>
+  <button id="bNPCNear">近看人物</button>
+  <button id="bFenche">掏粪车</button>
+  <button id="bMap" class="on">古图底图</button>
+  <button id="bLabels" class="on">地名标签</button>
+  <h3>游戏</h3>
+  <button id="bGame" class="gamebtn">🎮 游戏模式 · 进城当个浑源人</button>
+  <p style="font-size:11px;line-height:1.5">逛城是一座空城，只管走着看；游戏里街上有人，能揭榜做任务、挣钱花钱、吃饭买东西。</p>
+</div>
+<div id="card" class="panel hide">
+  <div id="tabs"><button id="tabHist" class="tab">历史</button><button id="tabStruct" class="tab">结构</button><span id="bname"></span><button id="tabMin" class="tab" title="收起/展开">▾</button></div>
+  <div id="cardActs"><button data-a="walk">🚶 走进去</button><button data-a="explode">💥 拆开看</button><button data-a="build">▶ 看它怎么盖起来</button><button data-a="cut">✂ 剖开</button></div>
+  <div id="layerBar"><button id="lbPlay" title="自动一层层盖">▶</button><input type="range" id="lbRange" min="0" max="1" step="1" value="1"><span id="lbTxt"></span></div>
+  <div id="paneStruct"><div id="cardH"><span id="cardT"></span><span id="cardN"></span></div><div id="cardD"></div></div>
+    <div id="paneHist"><p id="intro"></p><ol id="tl"></ol><div id="legend"><i class="k-build"></i>始建 <i class="k-fix"></i>修缮·改建 <i class="k-ruin"></i>被毁·拆除 <i class="k-now"></i>复建·今天 <i class="k-note"></i>记载·传说</div><section id="histSources" hidden aria-label="历史资料来源"></section></div>
+</div>
+<div id="streetWrap" class="panel"><div id="streetHint">点一条街就到那儿：鸟瞰时飞过去，逛城时直接站到街口。</div><div id="streetList"></div></div>
+<div id="listWrap" class="panel"><div id="listToggle">古建筑名录 ▾</div><div id="list"></div></div>
+<div id="gameBar" class="panel">
+  <button id="bQuest">📜 任务簿 <kbd>J</kbd></button><button id="bBoard">📋 告示牌</button><button id="bBag">🎒 行囊 <kbd>I</kbd></button><button id="bHome">🏠 回家</button><button id="bWork">🪚 木工坊</button><button id="bCart">🛒 大车店</button><button id="bMule">🐴 牲口集</button><button id="bGameHelp">❔ 怎么玩</button><button id="bGameExit" class="exit">✖ 退出游戏</button>
+</div>
+<div id="gameHelp"><div class="gh panel">
+  <h2>🎮 游戏模式 · 进城当个浑源人</h2>
+  <p class="lead">你是乾隆年间浑源城里的一个人：兜里 2000 文，肚子会饿。揭榜做活挣钱，吃饭、买衣裳兵器、买院子、定做家具，过日子。</p>
+  <div class="ghgrid">
+   <div><h3>怎么动</h3><ul>
+    <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向键：走路</li>
+    <li>按住 <kbd>Shift</kbd>：跑（跑得快饿得也快）</li>
+    <li><kbd>空格</kbd>：跳</li>
+    <li>点一下画面锁住鼠标，<b>移动鼠标</b>转视角；<kbd>Esc</kbd> 放开鼠标</li>
+    <li><kbd>V</kbd>：切换第一人称 / 第三人称</li>
+    <li><kbd>E</kbd> 或点准星对着的门：开门、进店买东西、和人搭话、揭榜</li>
+    <li><kbd>F</kbd>：推人；手里拿着兵器时是挥砍</li>
+    <li><kbd>I</kbd> 行囊（换衣裳、拿兵器、吃干粮）　<kbd>J</kbd> 任务簿</li>
+    <li>🎮 手柄：左摇杆走、右摇杆看，×/A 跳，□/X 相当于 E，○/B 推人，Options 行囊</li>
+    <li>📱 <b>手机、平板</b>：左下半边按住拖动 = 摇杆走路（推到圈外就跑），右边划屏转视角，轻点门就开门；右下角按钮：⤒ 跳、✋ 互动（= E，亮起来时能用）、👊 推、👁 视角。横过来玩更好</li>
+   </ul></div>
+   <div><h3>去哪儿找</h3><ul>
+    <li>📋 <b>任务</b>：州署大门旁的告示牌，走近按 E 揭榜；接了活就跟着头顶的<b>红圈</b>走，屏幕上方有方向和距离</li>
+    <li>🍚 <b>吃饭</b>：东西大街的食肆、茶食铺；饿了会走不动</li>
+    <li>⚔️ <b>兵器、衣裳、甲胄</b>：西关街东口的兵器铺、成衣铺、甲胄铺</li>
+    <li>🪚 <b>家具</b>：城外木料场找木匠定做</li>
+    <li>🛒🐴 <b>车和牲口</b>：城外大车店、牲口集（拉家具回家要用）</li>
+    <li>右上角的游戏栏能一键带你去告示牌、回家、木工坊、大车店、牲口集</li>
+   </ul></div>
+  </div>
+  <p class="note">进了游戏，地图、名录、拆解这些看建筑的功能都会收起来，只留游戏画面和上面的钱、饱饿。<b>还没有任务时，会先把你带到州署告示牌前</b>；手上有活，就直接带到下一步要去的地方。</p>
+  <div class="ghbtn"><button id="gameStart">▶ 开始游戏</button><button id="gameCancel">先不玩</button></div>
+</div></div>
+<div id="findWrap" class="panel"><input id="findQ" type="search" placeholder="搜：鼓楼、文庙、南营巷……"><div id="findBody"><div class="fsec">古建筑</div><div id="findList"></div><div class="fsec">街巷</div><div id="findStreets"></div></div></div>
+<button id="bGear" title="地图设置">⚙</button><div id="gearPanel" class="panel"></div>
+<div id="prompt" class="hide"></div>
+<div id="walkmode"></div>
+<div id="loading" class="hide"></div>
+<div id="aim"></div><div id="lockhint">点一下画面，用鼠标转视角（按 Esc 放开鼠标）</div>
+<div id="padhint">🎮 手柄<span id="padname"></span>：左摇杆走 · 右摇杆转镜头 · R2/RT 跑 · ×/A 跳 · □/X 开门、买东西、打招呼 · ○/B 推人/砍 · △/Y 第一人称 · Options 行囊 · L2/LT 俯视 · Share/View 回鸟瞰</div>
+<div id="walkhint">W A S D 走路 · Shift 跑 · 空格 跳 · F / 左键 推人、拿兵器时砍 · I 行囊 · 移动鼠标转视角 · Esc 放开鼠标 · V 第一人称 · 民居的门按 E 或用准星点击开关 · 开着的门都能走进去</div>
+<div id="hint">左键拖动旋转 · 滚轮缩放 · 右键平移 · 空格键拆解/合拢 · ←→ 上一层/下一层</div>
+<script src="models/wenmiao-site-loader-047634370011.js"></script>
+<script src="models/gate-site-loader.js?v=55d9c9ce1f55"></script>
+<script src="hunyuan-environment.js?v=4"></script>
+<script src="hunyuan-night.js?v=5"></script>
+<script src="hunyuan-lighting-preview.js?v=2"></script>
+<script src="models/minju-assets.js"></script>
+<script src="models/city-layout.js"></script>
+<script>
+// 两个汉堡菜单：点按钮开/关；点画面（3D 场景）时都收起来
+(()=>{const b=document.body;
+const all=['listOpen','ctrlOpen','streetOpen'],t=c=>()=>{const on=!b.classList.contains(c);b.classList.remove(...all);if(on)b.classList.add(c);};
+document.getElementById('bListMenu').onclick=t('listOpen');
+document.getElementById('bCtrlMenu').onclick=t('ctrlOpen');
+document.getElementById('bStreetMenu').onclick=t('streetOpen');
+document.getElementById('app').addEventListener('pointerdown',()=>b.classList.remove(...all));
+addEventListener('keydown',e=>{if(e.key==='Escape')b.classList.remove(...all);});})();
+</script>
+<script>window.MAP_DATA_URL="__MAP__";</script>
+<script>__JS__</script>
+</body>
+</html>

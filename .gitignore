@@ -1,0 +1,27 @@
+# 依赖与构建产物
+node_modules/
+网站/龟城3D源码/dist/
+网站/龟城3D源码/民居样板/dist/
+网站/models/
+网站/龟城3D源码/模型/
+*.zip
+*.tar.gz
+
+# 本地备份、过程文件
+网站/龟城3D源码/备份/
+归档_冗余与过程文件/
+Claude outputs/
+
+# 版权属于他人、不随项目发布的照片
+网站/qingyuan/*.jpg
+资料/州署现状参考/*.jpg
+资料/晴远楼/*.jpg
+
+# 原始扫描（体积太大，见 docs/史料与考证方法.md）
+古图/
+*.pdf
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
