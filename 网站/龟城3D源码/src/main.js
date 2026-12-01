@@ -22,6 +22,7 @@ import { makeShopDoors, updateShopGoods } from './shopInterior.js';
 import { createGame, HOUSE_PRICE } from './game.js';
 import { createLandmarkNight } from './landmarkNight.js';
 import { createTouch, IS_TOUCH } from './touch.js';
+import { createXR } from './xr.js';
 import { buildNPCs, bubbleTexture } from './npcs.js';
 import { buildWestStreet } from './westStreet.js';
 import { buildStreetSigns } from './streetSigns.js';
@@ -52,6 +53,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, IS_TOUCH ? 1 : 1.5));
 const PR_MAX = Math.min(devicePixelRatio, IS_TOUCH ? 1.25 : 1.5); let prNow = IS_TOUCH ? Math.min(PR_MAX, 1) : PR_MAX,   // 手机、平板：画面分辨率压低一点，省电不发烫
   frameT = 0, frameN = 0;
 function autoRes(dt) {
+  if (renderer.xr.isPresenting) return;   // 头显里分辨率由 XR 自己管
   frameT += Math.min(dt, 0.1); frameN++; if (frameT < 2) return;
   const avg = frameT / frameN * 1000; frameT = 0; frameN = 0;
   let next = prNow;
@@ -605,6 +607,10 @@ function startWalkAt(id) {
   setShadowRange(70, V(x, 0, z)); lastShadow.set(x, 0, z); walkHud();
 }
 function stopWalk() { if (!walk.active) return; if (game) game.close(); if (gameMode) leaveGame(); walk.stop(); applyWorld(false); walkWhere = null; camera.near = 0.5; camera.far = 9000; camera.updateProjectionMatrix(); controls.enabled = true; document.body.classList.remove('walk'); $('prompt').classList.add('hide'); }
+// 🥽 VR 头显：进入时直接变成逛城第一人称（xr.js）
+const xr = createXR({ renderer, camera, player, walk, step: stepTo, button: $('bVR'),
+  onEnter() { if (!walk.active) { const id = curId && built[curId] && built[curId].ready ? curId : null; id ? startWalkAt(id) : startWalk(); } } });
+window.__xr = xr;
 $('bWalk').onclick = () => (walk.active && !walkWhere) ? goCity() : startWalk();
 $('bWalkB').onclick = () => { const id = curId && built[curId] ? curId : walkWhere; if (id) startWalkAt(id); };
 $('bGlb').onclick = () => { if (!cur) return; new GLTFExporter().parse(cur.root, buf => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'model/gltf-binary' })); a.download = cur.def.id + '.glb'; a.click(); }, err => console.warn(err), { binary: true }); };
@@ -992,7 +998,7 @@ if (q.get('walk')) { startWalk(); const w = q.get('walk').split(',').map(Number)
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight); });
 let lastT = performance.now(), lastShadowDraw = -Infinity;
 function loop(now) {
-  if (window.__kangOpen) { lastT = now; requestAnimationFrame(loop); return; }   // 火炕讲解开着：主场景先停下
+  if (window.__kangOpen) { lastT = now; return; }   // 火炕讲解开着：主场景先停下
   const frameSeconds = Math.max(0, (now - lastT) / 1000); lastT = now;
   const dt = Math.min(0.05, frameSeconds);
   npcs.update(dt,camera.position,walk.active?player.pos:null,camera);
@@ -1004,7 +1010,7 @@ function loop(now) {
   autoRes(frameSeconds);
   walk.pollPad();
   if (game) game.update(dt);
-  if (walk.active) { if (colDirty) { colDirty = false; col.refresh(colRoots()); } const mv = walk.update(dt); if (mv) shadowDirty = 1; if (player.pos.distanceTo(lastShadow) > 18) { lastShadow.copy(player.pos); setShadowRange(70, player.pos.clone()); } }
+  if (walk.active) { if (colDirty) { colDirty = false; col.refresh(colRoots()); } if (xr && xr.presenting) xr.update(); const mv = walk.update(dt); if (xr && xr.presenting) xr.place(); if (mv) shadowDirty = 1; if (player.pos.distanceTo(lastShadow) > 18) { lastShadow.copy(player.pos); setShadowRange(70, player.pos.clone()); } }
   if (houses.update(dt, camera.position, walk.active ? player.pos : null, controls.target)) shadowDirty = 2;
   signs.updateLabels(showLabels && !walk.active && mode !== 'tower', camera.position.y);
   if (labelsOn && mode === 'city' && !walk.active) labelLOD();
@@ -1025,7 +1031,7 @@ function loop(now) {
     const nd = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.01, 0.5, 12);
     if (Math.abs(camera.near - nd) > nd * 0.1) { camera.near = nd; camera.updateProjectionMatrix(); }
   }
-  if (renderLightingPreview()) { requestAnimationFrame(loop); return; }
+  if (renderLightingPreview()) return;
   if (shadowDirty > 0 && (!walk.active || now - lastShadowDraw >= 80)) {
     renderer.shadowMap.needsUpdate = true;
     shadowDirty--;
@@ -1038,10 +1044,9 @@ function loop(now) {
     shopJars.visible = showShopJars;
     shadowDirty = 2;
   }
-  renderer.render(scene, camera); labelRenderer.render(scene, camera);
-  requestAnimationFrame(loop);
+  renderer.render(scene, camera); if (!renderer.xr.isPresenting) labelRenderer.render(scene, camera);
 }
-requestAnimationFrame(loop);
+renderer.setAnimationLoop(loop);   // 用 setAnimationLoop：普通网页和 VR 头显都走这一个循环
 mark('end'); requestAnimationFrame(() => {
   mark('firstFrame');
   firstLoad.then(() => { mark('firstBuilding'); window.__ready = true; preload(); });

@@ -84,7 +84,8 @@
   #layerBar span{font-size:12px;color:#7a5a32;min-width:48px;text-align:right}
   .lbl.main{font-size:13px!important;animation:none!important;padding:2px 8px!important}
   #hint{animation:hintFade 10s forwards} @keyframes hintFade{0%,70%{opacity:1}100%{opacity:0}}
-  #loading{bottom:10px!important;right:auto!important;left:50%;transform:translateX(-50%);font-size:12px;padding:3px 12px}
+  /* 加载提示：屏幕正中一个小条，不再贴边、不会被拉长 */
+  #loading{top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);max-width:min(80vw,420px);box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:13px;padding:8px 18px;border:1px solid #9f8155;border-radius:18px;background:rgba(30,22,16,.82);box-shadow:0 4px 18px rgba(0,0,0,.35)}
   body.game #bFind,body.game #modeBtns,body.game #findWrap,body.game #bGear,body.game #gearPanel{display:none!important}
   #ctrl .gamebtn{background:#9b2a1c;color:#fff4d6;font-weight:bold;border-color:#6e1d13}
   #gameBar{display:none;position:fixed;right:12px;top:calc(var(--env-height) + 10px);z-index:7;flex-wrap:wrap;gap:4px;max-width:min(560px,92vw);padding:6px;justify-content:flex-end}
@@ -211,7 +212,7 @@
   <p>依乾隆《浑源州志》州城全图（1763）一座一座重建</p>
   <div id="prog"><div id="progressBar"></div></div><div id="progress"></div>
 </div><button id="bFind" class="burger" title="古建筑、街巷：点一下就过去"><b>🔍</b>找地方</button><button id="bListMenu" class="burger dbg"><b>☰</b>名录</button><button id="bStreetMenu" class="burger dbg"><b>☰</b>街巷</button></div>
-<div id="modeBtns"><button id="bWalkTop" class="burger"><span class="a">🚶 逛城</span><span class="b">↩ 回全景</span></button><button id="bGameTop" class="burger">🎮 游戏</button></div>
+<div id="modeBtns"><button id="bWalkTop" class="burger"><span class="a">🚶 逛城</span><span class="b">↩ 回全景</span></button><button id="bGameTop" class="burger">🎮 游戏</button><button id="bVR" class="burger" hidden title="戴上 VR 头显（Quest、Pico 等）进入龟城">🥽 VR</button></div>
 <button id="bCtrlMenu" class="burger" title="调试菜单（?debug=1）"><b>☰</b>调试</button>
 <div id="ctrl" class="panel">
   <h3>视角</h3>

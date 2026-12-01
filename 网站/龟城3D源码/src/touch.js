@@ -44,7 +44,6 @@ export function createTouch({ walk }) {
   body.touch #lockhint,body.touch #aim{display:none!important}
   body.touch.walk #title,body.touch.walk .hy-home{display:none!important}
   body.touch #toast{top:42%}
-  body.touch #loading{bottom:auto;top:calc(var(--env-height) + 60px);right:12px}
   body.touch #walkhint{max-width:52vw}
   body.touch #gameBar{flex-wrap:nowrap;gap:3px;padding:4px;max-width:none}
   body.touch #gameBar button{width:46px;height:46px;min-height:0;padding:0;font-size:18px;line-height:1.1}
