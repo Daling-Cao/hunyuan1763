@@ -473,6 +473,7 @@ function applyWorld(walking) {
   if (game) game.look(gameMode);
 }
 function leaveGame() {
+  if (window.__xr) window.__xr.end();   // 退出游戏时 VR 一起退出
   gameMode = false; document.body.classList.remove('game');
   if (game) game.close(); if (quests) quests.close();
 }
@@ -612,7 +613,8 @@ function startWalkAt(id) {
 function stopWalk() { if (!walk.active) return; if (game) game.close(); if (gameMode) leaveGame(); walk.stop(); applyWorld(false); walkWhere = null; camera.near = 0.5; camera.far = 9000; camera.updateProjectionMatrix(); controls.enabled = true; document.body.classList.remove('walk'); $('prompt').classList.add('hide'); }
 // 🥽 VR 头显：进入时直接变成逛城第一人称（xr.js）
 const xr = createXR({ renderer, camera, player, walk, step: stepTo, button: $('bVR'),
-  onEnter() { if (!walk.active) { const id = curId && built[curId] && built[curId].ready ? curId : null; id ? startWalkAt(id) : startWalk(); } } });
+  canEnter: () => gameMode,   // VR 只在游戏模式里能进（按钮也只在游戏工具栏里）
+  onEnter() { $('gameHelp').classList.remove('open'); walk.setPaused(false); } });
 window.__xr = xr;
 $('bWalk').onclick = () => (walk.active && !walkWhere) ? goCity() : startWalk();
 $('bWalkB').onclick = () => { const id = curId && built[curId] ? curId : walkWhere; if (id) startWalkAt(id); };

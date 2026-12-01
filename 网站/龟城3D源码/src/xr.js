@@ -1,12 +1,13 @@
 // WebXR 头显支持（2026-12-01）
 // ---------------------------------------------------------------
-// 戴头显（Quest、Pico、Vision Pro 等）进入龟城：按右上角「🥽 VR」就进入沉浸模式。
-// 进去以后就是「逛城」的第一人称，人和建筑 1:1 大小，碰撞、上台阶都沿用原来的步行逻辑。
+// 戴头显（Quest、Pico、Vision Pro 等）进入龟城：只在游戏模式里有「🥽 VR」按钮（游戏工具栏），按一下进入沉浸模式。
+// 进去以后是游戏里的第一人称，退出游戏时 VR 也一起退出；人和建筑 1:1 大小，碰撞、上台阶都沿用原来的步行逻辑。
 //
 // 手柄操作：
 //   · 左摇杆：走（推到底走得快）；按住左手握把 或 按下左摇杆：跑
 //   · 右摇杆左右扳一下：转身 30°（一下一下转，不晕）
-//   · 扳机（左右都行）：互动 = 电脑上的 E（开门、关门、推开铺门……），对准离你最近的门
+//   · 扳机（左右都行）：互动 = 电脑上的 E（开门、揭榜、跟掌柜买东西、打招呼……），对准离你最近的门或人
+//   · 右手握把：推人 / 拿着兵器时砍（= 电脑上的 F）
 //   · A / X：跳
 //   · B / Y：白天 → 夜晚 → 同步浑源时间，轮流切换
 //   · 在房间里真的走几步，人也跟着走（同样会被墙挡住）
@@ -16,7 +17,7 @@
 // ---------------------------------------------------------------
 import * as THREE from 'three';
 
-export function createXR({ renderer, camera, player, walk, step, button, onEnter, onExit }) {
+export function createXR({ renderer, camera, player, walk, step, button, canEnter = () => true, onEnter, onExit }) {
   if (!navigator.xr || !button) return null;
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
@@ -34,6 +35,7 @@ export function createXR({ renderer, camera, player, walk, step, button, onEnter
   const key = k => { dispatchEvent(new KeyboardEvent('keydown', { key: k })); dispatchEvent(new KeyboardEvent('keyup', { key: k })); };
 
   async function enter() {
+    if (!canEnter()) return;
     let s;
     try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] }); }
     catch (e) { console.warn('VR 启动失败', e); alert('头显没能进入 VR：' + (e && e.message || e)); return; }
@@ -97,7 +99,8 @@ export function createXR({ renderer, camera, player, walk, step, button, onEnter
       const hit = i => now[i] && !prev[i];
       if (hit(0)) key('e');                            // 扳机 = E
       if (hit(4)) key(' ');                            // A / X = 跳
-      if (hit(5)) cycleDayNight();                     // B / Y = 白天 → 夜晚 → 同步 轮流切
+      if (hit(5)) cycleDayNight();
+      if (src.handedness === 'right' && hit(1)) key('f');   // 右手握把 = F：推人 / 砍                     // B / Y = 白天 → 夜晚 → 同步 轮流切
       if (src.handedness === 'right') {
         if (Math.abs(x) > 0.7) { if (snapArmed) { rigYaw -= Math.sign(x) * Math.PI / 6; snapArmed = false; } }
         else if (Math.abs(x) < 0.3) snapArmed = true;
@@ -120,5 +123,5 @@ export function createXR({ renderer, camera, player, walk, step, button, onEnter
     renderer.xr.setReferenceSpace(baseRef.getOffsetReferenceSpace(new XRRigidTransform({ x: P.x, y: P.y, z: P.z }, { x: Q.x, y: Q.y, z: Q.z, w: Q.w })));
   }
 
-  return { update, place, get presenting() { return !!session; } };
+  return { update, place, end() { if (session) session.end(); }, get presenting() { return !!session; } };
 }

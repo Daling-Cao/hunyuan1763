@@ -91,7 +91,8 @@
   #ctrl .gamebtn{background:#9b2a1c;color:#fff4d6;font-weight:bold;border-color:#6e1d13}
   #gameBar{display:none;position:fixed;right:12px;top:calc(var(--env-height) + 10px);z-index:7;flex-wrap:wrap;gap:4px;max-width:min(560px,92vw);padding:6px;justify-content:flex-end}
   body.game #gameBar{display:flex}
-  #gameBar button{width:auto;margin:0;padding:5px 10px;font-size:13px}
+  [hidden]{display:none!important} /* 不支持 VR 的设备上不显示 🥽 按钮（通用 button 样式会盖掉 hidden） */
+#gameBar button{width:auto;margin:0;padding:5px 10px;font-size:13px}
   #gameBar button.exit{background:#5a4636;color:#fff4d6}
   #gameBar kbd,#gameHelp kbd{display:inline-block;min-width:14px;padding:0 4px;margin:0 1px;border:1px solid #8b6b3d;border-radius:3px;background:#fffaf0;font:12px/1.4 monospace;color:#3a2a1a;text-align:center}
   body.game #title,body.game #bListMenu,body.game #bStreetMenu,body.game #bCtrlMenu,body.game #ctrl,body.game #listWrap,body.game #streetWrap,body.game #walkmode,body.game .hy-home{display:none!important}
@@ -213,7 +214,7 @@
   <p>依乾隆《浑源州志》州城全图（1763）一座一座重建</p>
   <div id="prog"><div id="progressBar"></div></div><div id="progress"></div>
 </div><button id="bFind" class="burger" title="古建筑、街巷：点一下就过去"><b>🔍</b>找地方</button><button id="bListMenu" class="burger dbg"><b>☰</b>名录</button><button id="bStreetMenu" class="burger dbg"><b>☰</b>街巷</button></div>
-<div id="modeBtns"><button id="bWalkTop" class="burger"><span class="a">🚶 逛城</span><span class="b">↩ 回全景</span></button><button id="bGameTop" class="burger">🎮 游戏</button><button id="bVR" class="burger" hidden title="戴上 VR 头显（Quest、Pico 等）进入龟城">🥽 VR</button></div>
+<div id="modeBtns"><button id="bWalkTop" class="burger"><span class="a">🚶 逛城</span><span class="b">↩ 回全景</span></button><button id="bGameTop" class="burger">🎮 游戏</button></div>
 <button id="bCtrlMenu" class="burger" title="调试菜单（?debug=1）"><b>☰</b>调试</button>
 <div id="ctrl" class="panel">
   <h3>视角</h3>
@@ -253,7 +254,7 @@
 <div id="streetWrap" class="panel"><div id="streetHint">点一条街就到那儿：鸟瞰时飞过去，逛城时直接站到街口。</div><div id="streetList"></div></div>
 <div id="listWrap" class="panel"><div id="listToggle">古建筑名录 ▾</div><div id="list"></div></div>
 <div id="gameBar" class="panel">
-  <button id="bQuest">📜 任务簿 <kbd>J</kbd></button><button id="bBoard">📋 告示牌</button><button id="bBag">🎒 行囊 <kbd>I</kbd></button><button id="bHome">🏠 回家</button><button id="bWork">🪚 木工坊</button><button id="bCart">🛒 大车店</button><button id="bMule">🐴 牲口集</button><button id="bGameHelp">❔ 怎么玩</button><button id="bGameExit" class="exit">✖ 退出游戏</button>
+  <button id="bQuest">📜 任务簿 <kbd>J</kbd></button><button id="bBoard">📋 告示牌</button><button id="bBag">🎒 行囊 <kbd>I</kbd></button><button id="bHome">🏠 回家</button><button id="bWork">🪚 木工坊</button><button id="bCart">🛒 大车店</button><button id="bMule">🐴 牲口集</button><button id="bVR" hidden title="戴上 VR 头显（Quest、Pico 等）进入游戏">🥽 VR</button><button id="bGameHelp">❔ 怎么玩</button><button id="bGameExit" class="exit">✖ 退出游戏</button>
 </div>
 <div id="gameHelp"><div class="gh panel">
   <h2>🎮 游戏模式 · 进城当个浑源人</h2>
