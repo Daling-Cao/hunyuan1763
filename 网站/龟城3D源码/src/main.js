@@ -5,7 +5,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { makeMaterials } from './materials.js';
 import { W } from './city.js';
 import { mergeStatic } from './merge.js';
-import { buildMinju } from './minju.js';
+import { buildMinju, setMinjuLite } from './minju.js';
 import { loadMinjuAssets } from './minjuAssets.js';
 import { placeShopJars } from './shopJars.js';
 import { makePlayer, walkController } from './player.js';
@@ -614,7 +614,19 @@ function stopWalk() { if (!walk.active) return; if (game) game.close(); if (game
 // 🥽 VR 头显：进入时直接变成逛城第一人称（xr.js）
 const xr = createXR({ renderer, camera, player, walk, step: stepTo, button: $('bVR'),
   canEnter: () => gameMode,   // VR 只在游戏模式里能进（按钮也只在游戏工具栏里）
-  onEnter() { $('gameHelp').classList.remove('open'); walk.setPaused(false); } });
+  onEnter() { $('gameHelp').classList.remove('open'); walk.setPaused(false); vrPerf(true); },
+  onExit() { vrPerf(false); } });
+// VR 省性能（头显要左右眼各画一遍、每秒 72 帧）：关阴影、只看 450 米、身边少换精细民居、60 米外的人不画
+let vrSave = null;
+function vrPerf(on) {
+  if (on && !vrSave) {
+    vrSave = { cast: dir.castShadow, far: camera.far, fn: scene.fog.near, ff: scene.fog.far };
+    dir.castShadow = false; camera.far = 450; setMinjuLite(true); npcs.setViewDist(60);
+  } else if (!on && vrSave) {
+    dir.castShadow = vrSave.cast; camera.far = vrSave.far; scene.fog.near = vrSave.fn; scene.fog.far = vrSave.ff;
+    camera.updateProjectionMatrix(); setMinjuLite(false); npcs.setViewDist(200); shadowDirty = 2; vrSave = null;
+  }
+}
 window.__xr = xr;
 $('bWalk').onclick = () => (walk.active && !walkWhere) ? goCity() : startWalk();
 $('bWalkB').onclick = () => { const id = curId && built[curId] ? curId : walkWhere; if (id) startWalkAt(id); };
@@ -1036,6 +1048,7 @@ function loop(now) {
     const nd = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.01, 0.5, 12);
     if (Math.abs(camera.near - nd) > nd * 0.1) { camera.near = nd; camera.updateProjectionMatrix(); }
   }
+  if (vrSave && scene.fog.far > 440) { scene.fog.far = 440; scene.fog.near = Math.min(scene.fog.near, 160); }   // VR：雾挡住 450 米外被裁掉的地方（天气变化时也压住）
   if (renderLightingPreview()) return;
   if (shadowDirty > 0 && (!walk.active || now - lastShadowDraw >= 80)) {
     renderer.shadowMap.needsUpdate = true;

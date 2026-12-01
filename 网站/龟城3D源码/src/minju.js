@@ -50,6 +50,8 @@ export const SHOPS = {
 };
 // 哪一段街开什么铺子（推定）：城门口车马店、铁匠、粮店、客店；钟楼—鼓楼一带茶馆、饭馆、药铺、布铺；
 // 中间段杂货、酒、茶食和醋油染作坊；当铺开在当铺巷口
+// VR 省性能：身边只换少量精细民居和树（setMinjuLite(true)）
+let LITE = false; export function setMinjuLite(v) { LITE = !!v; }
 const SPECIAL_SHOPS = ['bingqi', 'chengyi', 'jiazhou', 'mo', 'doufu'];   // 不上东西大街（西关街玩法店、城外作坊）
 const MIX_GATE = { chedian: 3, tie: 2, liang: 2, ke: 2, fanguan: 1.5, zahuo: 1, you: 0.8 };
 const MIX_MID = { zahuo: 2, jiu: 1.5, chashi: 1.5, bu: 1, liang: 1.2, cu: 1.3, you: 1.2, ran: 1.2, tie: 0.8, yao: 1, xie: 1, ke: 0.8 };
@@ -325,7 +327,7 @@ export function buildMinju(scene, { baked, treeModels, loadHouse, loadTrees, lay
       const viewCenter = focus || target || cam;
       const camDist = target ? cam.distanceTo(target) : cam.y;
       const low = Boolean(focus) || camDist < 480 || cam.y < 280;
-      const R = focus ? 125 : 220, N = focus ? 30 : 36;
+      const R = focus ? (LITE ? 60 : 125) : 220, N = focus ? (LITE ? 10 : 30) : 36;
       const want = low ? lots.filter(l => l !== insp.lot).map(l => [l, Math.hypot(l.cx - viewCenter.x, l.cz - viewCenter.z)]).filter(([, d]) => d < R).sort((a, b) => a[1] - b[1]).slice(0, N).map(([l]) => l) : [];
       const ws = new Set(want); let changed = false;
       for (const [l] of active) if (!ws.has(l)) { swapOut(l); changed = true; }
@@ -339,7 +341,7 @@ export function buildMinju(scene, { baked, treeModels, loadHouse, loadTrees, lay
         dyn.roots = [...active.values()].map(a => a.g); if (insp.K) dyn.roots.push(insp.K.root); dyn.changed = true; moved = true;
       }
       // 树
-      const tw = low ? trees.map(t => [t, Math.hypot(t.x - viewCenter.x, t.z - viewCenter.z)]).filter(([, d]) => d < (focus ? 80 : 150)).sort((a, b) => a[1] - b[1]).slice(0, 48).map(([t]) => t) : [];
+      const tw = low ? trees.map(t => [t, Math.hypot(t.x - viewCenter.x, t.z - viewCenter.z)]).filter(([, d]) => d < (focus ? (LITE ? 40 : 80) : 150)).sort((a, b) => a[1] - b[1]).slice(0, LITE ? 14 : 48).map(([t]) => t) : [];
       const ts = new Set(tw);
       for (const [t, g] of tActive) if (!ts.has(t)) { root.remove(g); tActive.delete(t); setTree(t, false); moved = true; }
       for (const t of tw) {

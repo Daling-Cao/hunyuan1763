@@ -397,6 +397,7 @@ export function buildNPCs(scene, M, commerce, westStreet = null, streets = null)
   }
 
   const frustum = new THREE.Frustum(), pm = new THREE.Matrix4(), sph = new THREE.Sphere();
+  let viewR = 200;   // 多远以内的人才画（VR 里调小）
   function update(dt, cameraPos, pPos = null, camera = null) {
     dt = Math.max(0, Math.min(dt, 0.1)); elapsed += dt; playerPos = pPos;
     if (!root.visible || dt === 0) return;
@@ -411,7 +412,7 @@ export function buildNPCs(scene, M, commerce, westStreet = null, streets = null)
       g.rotation.y = a.yaw;
       // 只画看得见的：在镜头视野里、200 米以内（再远只有一两个像素）。看不见的也不算动画
       sph.center.set(p.x, p.y + 1, p.z); sph.radius = a.kind === 'cart' ? 3.5 : 1.6;
-      g.visible = !cameraPos || (d2 < 200 * 200 && (!camera || frustum.intersectsSphere(sph)));
+      g.visible = !cameraPos || (d2 < viewR * viewR && (!camera || frustum.intersectsSphere(sph)));
       if (a.bubble) { const u = a.bubble.userData; if (u.on && elapsed > u.until) u.on = false; a.bubble.visible = u.on && d2 < 40 * 40; }
       if (a.wheels && moved) for (const w of a.wheels) w.rotation.x = a.roll / a.wheelR;
       if (!g.visible || !a.body) continue;
@@ -442,7 +443,7 @@ export function buildNPCs(scene, M, commerce, westStreet = null, streets = null)
   }).catch(e => console.warn('街上人物没有加载：', e.message));
 
   return {
-    root, actors, update,
+    root, actors, update, setViewDist(r) { viewR = r; },
     blocksMove: (from, nx, nz) => {
       if (!root.visible) return false;
       const t = new THREE.Vector3();

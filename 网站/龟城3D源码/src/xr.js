@@ -22,6 +22,7 @@ export function createXR({ renderer, camera, player, walk, step, button, canEnte
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
   if (renderer.xr.setFoveation) renderer.xr.setFoveation(1);   // 视野边缘降一点分辨率，头显上更流畅
+  renderer.xr.setFramebufferScaleFactor(0.75);                  // 头显画面分辨率 75%：Quest 上差别不大，帧率高很多
 
   navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) button.hidden = false; }).catch(() => {});
 
@@ -40,7 +41,7 @@ export function createXR({ renderer, camera, player, walk, step, button, canEnte
     try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] }); }
     catch (e) { console.warn('VR 启动失败', e); alert('头显没能进入 VR：' + (e && e.message || e)); return; }
     saved = { fp: player.fp, fov: camera.fov };
-    onEnter();                                   // 没在步行的话先进入逛城
+    onEnter();
     player.fp = true;                            // VR 里永远第一人称，看不见自己的小人
     s.addEventListener('end', ended);
     await renderer.xr.setSession(s);
