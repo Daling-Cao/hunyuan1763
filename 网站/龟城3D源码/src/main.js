@@ -549,6 +549,9 @@ function showPlaceCard(title, sub, note) { $('card').classList.remove('hide', 'm
 const placeLabels = [];
 { const add = (text, x, z, cls, title, sub, note, y = 12) => { const el = document.createElement('div'); el.className = 'lbl spot ' + cls; el.textContent = text; el.addEventListener('click', () => showPlaceCard(title, sub, note)); const o = new CSS2DObject(el); o.position.set(x, y, z); scene.add(o); placeLabels.push(o); };
   for (const q of RICH_QUARTERS) { const p = W(...q.px); add(q.name + ' · 富户区', p.x, p.y, 'rich', q.name, '富户大院区（推定）', q.note, 26); }
+  // 城根小户（穷人家多的地方）：把 bian 区的院子按 150 米一格归堆，院子多的格子标一个
+  { const cells = new Map(); for (const l of houses.lots) if (l.zone === 'bian') { const k = Math.floor(l.cx / 150) + ',' + Math.floor(l.cz / 150); const c = cells.get(k) || { n: 0, x: 0, z: 0 }; c.n++; c.x += l.cx; c.z += l.cz; cells.set(k, c); }
+    [...cells.values()].filter(c => c.n >= 6).sort((a, b) => b.n - a.n).slice(0, 6).forEach(c => add('城根小户 · 贫户区', c.x / c.n, c.z / c.n, 'poor', '城根小户', '贫苦人家聚居区（推定）', '城墙根一带多小院、土坯房、一面坡土房，住的多是小手艺人、做小买卖的和贫苦人家（推断：城壕城基后来开放为官地，由百姓自行筑屋）。', 20)); }
   for (const l of houses.lots) {
     if (l.famous) add(l.famous, l.cx, l.cz, 'fam', l.famous, houses.protos[l.key].name + ' · 位置推测', l.fnote);
     else if (l.key === 'muchang') add('木料场', l.cx, l.cz, 'mkt', '木料场（木市街）', '木材交易 · 场院布置推定', '木市街是西关堡南面的斜街，传说旧时恒山一带森林茂盛，人们在这一带买卖木材，因而得名（韩众城《浑源古城的历史传承及遗存（四）》）。木垛、锯木棚、柜房的摆法为推定。');
@@ -1015,7 +1018,7 @@ function loop(now) {
   signs.updateLabels(showLabels && !walk.active && mode !== 'tower', camera.position.y);
   if (labelsOn && mode === 'city' && !walk.active) labelLOD();
   syncCardActs(now);
-  { const on = DEBUG && showLabels && !walk.active && mode !== 'tower' && camera.position.y > 25 && camera.position.y < 900; if (on !== placeOn) { placeOn = on; placeLabels.forEach(o => o.visible = on); } }
+  { const on = showLabels && !walk.active && mode !== 'tower' && camera.position.y > 25 && camera.position.y < 900; if (on !== placeOn) { placeOn = on; placeLabels.forEach(o => o.visible = on); } }
   if (stHL.visible && performance.now() - stHLt > 12000) stHL.visible = false;
   if (houses.dyn.changed) {
     houses.dyn.changed = false;
