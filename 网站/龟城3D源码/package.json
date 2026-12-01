@@ -11,7 +11,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "build:minju-pages": "node 民居样板/build.mjs"
+    "build:minju-pages": "node 民居样板/build.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.0.0",
