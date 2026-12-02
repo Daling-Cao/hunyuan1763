@@ -1,3 +1,4 @@
+import { createPerformanceMonitor } from './performanceMonitor.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -133,6 +134,7 @@ for (const def of DETAILED) {
 const totalBuilt = Object.keys(built).length;
 let doneBuilt = 0, colDirty = false;
 const loadingNow = new Set();
+const failedBuildings = new Set(); let lastLoadMs = null;
 // 步行碰撞用的静态网格：选中细看的那座民居（temp）不在这里，它按「会动的」算（minju.js 的 dyn）
 const colRoots = () => [westStreet.root, commerce.root, signs.root, ...Object.values(built).filter(b => !b.def.temp).map(b => b.root)];
 function showLoading() {
@@ -145,7 +147,7 @@ let attachChain = Promise.resolve();
 function ensure(id) {
   const b = built[id]; if (!b) return Promise.resolve(null);
   if (!b.loading) {
-    loadingNow.add(id); showLoading();
+    failedBuildings.delete(id); loadingNow.add(id); showLoading();
     const t0 = performance.now();
     b.loading = window.__hunyuanLoadModel(b.def.id, url => loadBuilding(b.def, M, url, GLB_VER), useGlb ? `models/${b.def.id}.glb?v=${GLB_VER}` : null)
       .then(res => {
@@ -154,7 +156,7 @@ function ensure(id) {
           const { layers, source } = res;
           layers.forEach(l => { b.root.add(l.group); l.off = 0; l.drop = 0; l.shown = true; });
           b.layers = layers; b.curLayer = layers.length - 1; b.ready = true; b.source = source;
-          if (!b.def.temp) doneBuilt++;
+          if (!b.def.temp) { doneBuilt++; lastLoadMs = performance.now() - t0; }
           streetLighting.register(b.root); landmarkNight.register(b);
           window.__t['load_' + id] = Math.round(performance.now() - t0) + (source === 'glb' ? ' glb' : ' build');
           shadowDirty = 2;
@@ -163,7 +165,7 @@ function ensure(id) {
         });
         return attachChain.then(() => b);
       })
-      .catch(e => { console.error(b.def.name, '加载失败', e); b.loading = null; return null; })
+      .catch(e => { failedBuildings.add(id); console.error(b.def.name, '加载失败', e); b.loading = null; return null; })
       .finally(() => { loadingNow.delete(id); showLoading(); });
   }
   return b.loading;
@@ -1013,9 +1015,17 @@ window.zcheck = o => zcheck(scene, o); window.__controls = controls; window.__ho
 if (q.get('walk')) { startWalk(); const w = q.get('walk').split(',').map(Number); if (w.length >= 2) { player.pos.set(w[0], 0.1, w[1]); player.camYaw = w[2] ?? Math.PI; player.camPitch = w[3] ?? 0.28; } window.__houses = houses; window.__walk = walk; window.__player = player; }
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); labelRenderer.setSize(innerWidth, innerHeight); });
+const performanceMonitor = createPerformanceMonitor({ renderer, readState: () => ({
+  ready: doneBuilt, total: totalBuilt,
+  loading: [...loadingNow].filter(id => !built[id].def.temp).length,
+  failed: [...failedBuildings].filter(id => !built[id].def.temp).length,
+  lastLoadMs, elapsedMs: performance.now() - T0,
+  npcTotal: npcs.actors.length, npcShown: npcs.root.visible,
+  npcVisible: npcs.root.visible ? npcs.actors.filter(a => a.group.visible).length : 0,
+}) });
 let lastT = performance.now(), lastShadowDraw = -Infinity;
 function loop(now) {
-  if (window.__kangOpen) { lastT = now; return; }   // 火炕讲解开着：主场景先停下
+  if (window.__kangOpen) { performanceMonitor.pause(); lastT = now; return; }   // 火炕讲解开着：主场景先停下
   const frameSeconds = Math.max(0, (now - lastT) / 1000); lastT = now;
   const dt = Math.min(0.05, frameSeconds);
   npcs.update(dt,camera.position,walk.active?player.pos:null,camera);
@@ -1049,7 +1059,7 @@ function loop(now) {
     if (Math.abs(camera.near - nd) > nd * 0.1) { camera.near = nd; camera.updateProjectionMatrix(); }
   }
   if (vrSave && scene.fog.far > 440) { scene.fog.far = 440; scene.fog.near = Math.min(scene.fog.near, 160); }   // VR：雾挡住 450 米外被裁掉的地方（天气变化时也压住）
-  if (renderLightingPreview()) return;
+  if (renderLightingPreview()) { performanceMonitor.frame(now); return; }
   if (shadowDirty > 0 && (!walk.active || now - lastShadowDraw >= 80)) {
     renderer.shadowMap.needsUpdate = true;
     shadowDirty--;
@@ -1063,6 +1073,7 @@ function loop(now) {
     shadowDirty = 2;
   }
   renderer.render(scene, camera); if (!renderer.xr.isPresenting) labelRenderer.render(scene, camera);
+  performanceMonitor.frame(now);
 }
 renderer.setAnimationLoop(loop);   // 用 setAnimationLoop：普通网页和 VR 头显都走这一个循环
 mark('end'); requestAnimationFrame(() => {
