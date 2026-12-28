@@ -61,6 +61,19 @@ if (fs.existsSync(prebuilt)) {
   }
 }
 
+// 1c. 永安寺实物照片贴图：prebuilt/yongansi/*.webp → dist/models/yongansi/，并打一份双击打开时用的离线副本
+const yaPhotos = path.join(prebuilt, 'yongansi');
+if (fs.existsSync(yaPhotos)) {
+  const out = path.join(distModels, 'yongansi'), all = {};
+  fs.mkdirSync(out, { recursive: true });
+  for (const f of fs.readdirSync(yaPhotos).filter(f => f.endsWith('.webp')).sort()) {
+    const buf = fs.readFileSync(path.join(yaPhotos, f));
+    fs.writeFileSync(path.join(out, f), buf);
+    all[f.slice(0, -5)] = 'data:image/webp;base64,' + buf.toString('base64');
+  }
+  fs.writeFileSync(path.join(distModels, 'yongansi-photo.offline.js'), `window.hunyuanYonganPhoto=${JSON.stringify(all)};\n`, 'utf8');
+}
+
 // 2. 导出精细建筑 GLB（跳过由定制加载器接管的 wenmiao，除非显式指定 wenmiao）
 if (!bundleOnly) {
   if (onlyIds.length) {
