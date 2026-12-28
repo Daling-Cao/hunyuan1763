@@ -28,6 +28,7 @@
 | `src/buildings/nanmen.js` | 南门引翠门（15 层：窄门洞、侧开门的瓮圈、石桥、黑石龟头） |
 | `src/buildings/zhonglou.js` | 钟楼（10 层：墩台券洞、登楼台阶、大铁钟、重檐歇山） |
 | `src/buildings/paifang.js` | 六座过街牌楼（一个文件管六座，按州志图位置摆放，6 层一起拆解） |
+| `src/buildings/yongan-hall.js`、`yongan-photo.js`、`yongan-shapes.js` | 永安寺大殿精修模型；实物照片贴图的加载；脊饰轮廓。贴图在 `prebuilt/yongansi/*.webp`，制作脚本在 `tools/yongan/` |
 | `src/buildings/yongansi.js` | 永安寺（院墙、山门、天王殿、戏台、配殿、朵殿、铁佛殿、月台碑幢、传法正宗殿全套） |
 | `src/buildings/yuanjuesita.js` | 圆觉寺塔 + 圆觉寺院落（寺院按乾隆州志木刻图复原；名录里的「圆觉寺」是它的别名 `aliases`） |
 | `src/buildings/wenmiao.js` | 文庙 / 学宫（22 层：照壁、大成坊、棂星门、泮池、戟门、大成殿、明伦堂、敬一亭、尊经阁，东院的魁星楼、文昌阁和三座祠，东宅、西宅；名录里的「儒学」是它的别名） |
@@ -577,3 +578,11 @@ NPC 原来脚一直在街面高度，走到铺子门口的石台、台阶上就�
 验证：在此目录执行 `npm install`、`npm test`、`npm run build`。
 自动测试覆盖默认关闭、URL 参数、快捷键、每秒刷新限制、统计公式、后台／暂停／重新开启、XR 状态和监听器清理。
 构建产物在 `dist/`，不会自动复制到上线页面或部署。
+
+## 永安寺大殿精修（2026-12-27）
+
+- 大殿整座重做，13 层：台基、柱网额枋、砖墙大字、隔扇匾联、斗栱、梁架、天花藻井、四壁真迹、椽望、庑殿顶、脊饰等。全寺约 40 万三角形，GLB 约 3.3 MB。
+- 比例以「莊」字实高 3.76 米作标尺从照片推算：面阔 24 米、进深 15 米、砖墙高 4.3 米。没有测绘图，梁柱断面、斗栱分件是估算。
+- 贴图不进 GLB：http 下读 `models/yongansi/*.webp`，双击打开时读 `models/yongansi-photo.offline.js`。换了照片要改 `yongan-photo.js` 里的 `PHOTO_VER`。发布时这两样都要带上。
+- 独立审模页：先 `node build.mjs yongansi`，再 `node preview-yongan.mjs`，得到 `dist/永安寺.html`。
+- 注意：`--bundle-only` 会先用 `网站/models` 覆盖 `dist/models`，要先把新 GLB 同步到网站再用。
