@@ -28,38 +28,21 @@ const run = (script, extra = []) => {
 
 // 1. 先把网站现有已验证的建筑 GLB 同步一份到 dist/models，确保部分导出或 --bundle-only 时 GLB_VER 完整一致
 if (fs.existsSync(siteModels)) {
-  const tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');
-  const wmMatch = tpl.match(/wenmiao-site-loader-([a-f0-9]+)\.js/);
-  const wmRev = wmMatch ? wmMatch[1] : '';
   for (const f of fs.readdirSync(siteModels)) {
     const src = path.join(siteModels, f);
     if (!fs.statSync(src).isFile()) continue;
-    if (f.startsWith('wenmiao')) {
-      if (wmRev && f.includes(wmRev)) fs.copyFileSync(src, path.join(distModels, f));
-      continue;
-    }
+    if (f.startsWith('wenmiao')) continue;
     if (f.endsWith('.glb') || f.endsWith('.offline.js') || f === 'gate-site-loader.js' || /^gate-.*\.embedded\.js$/.test(f)) {
       fs.copyFileSync(src, path.join(distModels, f));
     }
   }
 }
 
-// 1b. 预制资产（prebuilt/）：文庙是照片引导、在 Blender 里精修的模型，不能由源码重新生成，
-//     仓库里直接附带 GLB 和加载器；离线副本 .embedded.js 由这里从 GLB 生成。
+// 1b. 始终从照片校正的 Blender 母版生成文庙与离线副本，普通导出器只含旧版简模。
 const prebuilt = path.join(root, 'prebuilt');
-if (fs.existsSync(prebuilt)) {
-  for (const f of fs.readdirSync(prebuilt)) {
-    if (!/\.(glb|js)$/.test(f)) continue;
-    const dst = path.join(distModels, f);
-    if (!fs.existsSync(dst)) fs.copyFileSync(path.join(prebuilt, f), dst);
-    const m = f.match(/^(wenmiao-site-[a-f0-9]+)\.glb$/);
-    const emb = m && path.join(distModels, m[1] + '.embedded.js');
-    if (emb && !fs.existsSync(emb)) {
-      const b64 = fs.readFileSync(path.join(prebuilt, f)).toString('base64');
-      fs.writeFileSync(emb, `window.__HUNYUAN_WENMIAO_DATA_URL="data:model/gltf-binary;base64,${b64}";\n`, 'utf8');
-    }
-  }
-}
+run('tools/wenmiao/build.mjs');
+const wmRev = fs.readFileSync(path.join(distDir, 'wenmiao-ver.txt'), 'utf8').trim();
+run('preview-wenmiao.mjs');
 
 // 1c. 永安寺实物照片贴图：prebuilt/yongansi/*.webp → dist/models/yongansi/，并打一份双击打开时用的离线副本
 const yaPhotos = path.join(prebuilt, 'yongansi');
@@ -74,10 +57,11 @@ if (fs.existsSync(yaPhotos)) {
   fs.writeFileSync(path.join(distModels, 'yongansi-photo.offline.js'), `window.hunyuanYonganPhoto=${JSON.stringify(all)};\n`, 'utf8');
 }
 
-// 2. 导出精细建筑 GLB（跳过由定制加载器接管的 wenmiao，除非显式指定 wenmiao）
+// 2. 导出精细建筑 GLB（跳过由定制加载器接管的 wenmiao）
 if (!bundleOnly) {
   if (onlyIds.length) {
-    run('export_glb.mjs', onlyIds);
+    const others = onlyIds.filter(id => id !== 'wenmiao');
+    if (others.length) run('export_glb.mjs', others);
   } else {
     const { DETAILED } = await import('./src/registry.js');
     const ids = DETAILED.map(d => d.id).filter(id => id !== 'wenmiao');
@@ -102,6 +86,7 @@ for (const asset of ['hunyuan-environment.js', 'hunyuan-night.js', 'hunyuan-ligh
 // 5. 计算所有 GLB 指纹（与网站/models 完全对齐）
 const h = crypto.createHash('sha1');
 for (const f of fs.readdirSync(distModels).sort()) {
+  if (f.startsWith('wenmiao') && f !== 'wenmiao-site-' + wmRev + '.glb') continue;
   if (f.endsWith('.glb')) h.update(fs.readFileSync(path.join(distModels, f)));
 }
 const ver = h.digest('hex').slice(0, 10);
@@ -114,7 +99,7 @@ const js = fs.readFileSync(path.join(distDir, 'bundle.js'), 'utf8')
   .replace('__GLBVER__', ver)
   .replace('__PEOPLEVER__', peopleVer);
 const mp = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(root, 'map.jpg')).toString('base64');
-let t = fs.readFileSync(path.join(root, 'template.html'), 'utf8').replace('__MAP__', mp);
+let t = fs.readFileSync(path.join(root, 'template.html'), 'utf8').replace('__WENMIAO_VER__', wmRev).replace('__MAP__', mp);
 const i = t.indexOf('__JS__');
 t = t.slice(0, i) + js + t.slice(i + 6);
 fs.writeFileSync(path.join(distDir, '龟城3D.html'), t, 'utf8');

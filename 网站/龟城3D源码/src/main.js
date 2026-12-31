@@ -1,3 +1,4 @@
+import {makeGuide} from './wenmiao-guide.js';
 import { createPerformanceMonitor } from './performanceMonitor.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -522,6 +523,12 @@ function walkHud() {
     $('westOverview').onclick=()=>overviewWestStreet();$('toCity').onclick=()=>goCity();return;
   }
   $('walkmode').innerHTML = walkWhere ? `正在逛：<b>${built[walkWhere].def.name}</b> · <a id="toCity">改成逛城</a>` : '正在<b>逛城</b> · 按 Esc 放开鼠标，点「🔍 找地方」里一座已重建的建筑，就能直接站到它门前';
+  if (walkWhere === 'wenmiao') {
+    const guide = document.createElement('a');
+    guide.textContent = '复原说明'; guide.href = '#';
+    guide.onclick = e => { e.preventDefault(); templeGuide.openIndex(); };
+    $('walkmode').append(' · ',guide,'（Esc 放开鼠标）');
+  }
   const a = $('toCity'); if (a) a.onclick = () => startWalk();
 }
 function startWalk() {
@@ -921,7 +928,7 @@ $('bPlay').onclick = () => { if (!cur) return; building ? stopPlay() : (cur.curL
 $('bNext').onclick = () => { stopPlay(); next(); }; $('bPrev').onclick = () => { stopPlay(); prev(); };
 $('bCut').onclick = toggleCut; $('bMap').onclick = toggleMap; $('bLabels').onclick = toggleLabels; $('bRot').onclick = toggleRot;
 addEventListener('keydown', e => {
-  if (!cur) return;
+  if (!cur || e.target.closest?.('.wm-pin,#wm-index,#wm-toggle')) return;
   if (e.key === ' ') { e.preventDefault(); toggleExplode(); }
   if (e.key === 'ArrowRight') $('bNext').onclick(); if (e.key === 'ArrowLeft') $('bPrev').onclick();
 });
@@ -1024,7 +1031,9 @@ const performanceMonitor = createPerformanceMonitor({ renderer, readState: () =>
   npcVisible: npcs.root.visible ? npcs.actors.filter(a => a.group.visible).length : 0,
 }) });
 let lastT = performance.now(), lastShadowDraw = -Infinity;
+const templeGuide = makeGuide({camera,onOpen:open=>{if(walk.active) walk.setPaused(open);}});
 function loop(now) {
+  if (templeGuide.dialog.open) { performanceMonitor.pause(); lastT = now; return; }
   if (window.__kangOpen) { performanceMonitor.pause(); lastT = now; return; }   // 火炕讲解开着：主场景先停下
   const frameSeconds = Math.max(0, (now - lastT) / 1000); lastT = now;
   const dt = Math.min(0.05, frameSeconds);
@@ -1073,6 +1082,13 @@ function loop(now) {
     shadowDirty = 2;
   }
   renderer.render(scene, camera); if (!renderer.xr.isPresenting) labelRenderer.render(scene, camera);
+  const wm = built.wenmiao;
+  templeGuide.update({
+    root:wm?.root, walking:walk.active,
+    active:!!wm?.ready && !renderer.xr.isPresenting && !gameMode &&
+      (walk.active ? walkWhere==='wenmiao'||(!walkWhere&&player.pos.distanceToSquared(wm.P)<10201) : mode==='tower'&&cur===wm),
+    suppress:wm?.cut||wm?.exploded||building||wm?.curLayer<wm?.layers.length-1
+  });
   performanceMonitor.frame(now);
 }
 renderer.setAnimationLoop(loop);   // 用 setAnimationLoop：普通网页和 VR 头显都走这一个循环

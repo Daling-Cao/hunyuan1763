@@ -454,9 +454,9 @@ const SPOTS=[
  {id:'z',b3d:'zhouzhi',n:'4',x:50,y:37,title:'州治（州衙）',when:'明洪武七年（1374）营建',tag:'衙门',
   body:'知州等官员处理地方事务的五进公署。州志记张溥营建，卢点增筑望云楼、赵之韩增筑月台，顺治时张崇德加修。',
   q:'历史卡区分古代营建与近年修复展览，不把今天的全部建筑认作洪武原构。',src:'乾隆州志卷四；浑源县政府报道'},
- {id:'x',b3d:'wenmiao',n:'5',x:35,y:37,title:'文庙 · 儒学',when:'辽金始建 · 明清州学所在',tag:'国保',
-  body:'祭祀孔子与生员读书应举的庙学建筑群。大成殿五开间歇山琉璃瓦顶，东侧并建州儒学；崇祯间知州原孕岱捐俸扩建并立三座牌坊。',
-  q:'明永乐十二年（1414）乡试，浑源一次考中 4 个举人——州志说全靠学正李敦教得严。已按木刻图与现状精修 24 层 3D 模型。',src:'乾隆州志卷五；国保档案'},
+ {id:'x',b3d:'wenmiao',n:'5',x:35,y:37,title:'文庙 · 儒学',when:'始建年代未详 · 明清州学所在',tag:'国保',
+  body:'祭祀孔子与生员读书应举的庙学建筑群。大成殿面阔五间，覆黄绿琉璃瓦，东侧并建州儒学；崇祯间知州原孕岱捐俸扩建并立三座牌坊。',
+  q:'明永乐十二年（1414）乡试，浑源一次考中 4 个举人——州志说全靠学正李敦教得严。精修模型分 25 层，沿途可点说明牌查看复原依据。',src:'乾隆州志卷五；国保档案'},
  {id:'chm',b3d:'chenghuangmiao',n:'隍',x:41.8,y:28,title:'城隍庙',when:'明清州城坛庙 · 乾隆图有载',tag:'坛庙',
   body:'位于文庙东北、州治西北，乾隆《州城全图》绘出庙前牌楼与前后三进院殿，与州衙阴阳相对。',
   q:'原建筑今已不存；3D 模型依城图位置及晋北州县城隍庙规制（牌楼、山门、乐楼、献殿、大殿、寝宫）作示意复原。',src:'乾隆州城全图'},
@@ -505,6 +505,7 @@ function histHTML(s){
   }
   const acts=[];
   if(s.b3d) acts.push(`<a class="go3d" href="${s.b3d==='weststreet'?'龟城3D.html?scene=weststreet':'龟城3D.html?b='+s.b3d}">3D 看结构 ▸</a>`);
+  if(s.b3d==='wenmiao') acts.push('<a class="go-sub" href="文庙复原说明.html">文庙复原说明 ▸</a>','<a class="go-sub" href="文庙.html#泮池">看泮池与泮桥 ▸</a>');
   if(s.subLink) acts.push(`<a class="go-sub" href="${esc(s.subLink.href)}">${esc(s.subLink.label)}</a>`);
   if(acts.length) h+=`<div class="card-actions">${acts.join('')}</div>`;
   return h;

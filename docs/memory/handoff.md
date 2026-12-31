@@ -6,3 +6,7 @@
 2026-12-27 永安寺大殿精修已同步本地网站：龟城3D.html、永安寺.html、hist.js、models/yongansi.*、models/yongansi/、models/yongansi-photo.offline.js。备份在 网站/龟城3D源码/备份/永安寺精修前_20261227。截图在 docs/yongansi。预览页经 HTTP 和 file 模式验证，主页面验证了白天步行进殿，5 项测试通过。
 待办：天王殿、配殿、朵殿、戏台仍是旧的估算模型；未在真实显卡和手机上测性能；未更新 Godot。
 2026-12-28 圆觉寺塔和永安寺精修提交到 GitHub main，由服务器 server-deploy.sh 上线。访问统计（统计服务、tongji.js、隐私.html）没有提交，隐私页的负责人信息还没填。
+
+## 2026-12-31 文庙复原说明
+
+首页地图第 5 点可直达图文页和泮池。龟城与文庙独立页使用同一份说明，支持看此处、通读全部。首次构建在 网站/龟城3D源码 运行 node build.mjs，再运行 npm test。模型 25 层、28 个预览视角。网站需同步 index.html、龟城3D.html、文庙.html、文庙复原说明.html、hist.js 和 dist/models 下同版模型及离线数据。参考 docs/wenmiao/复原说明.md。
