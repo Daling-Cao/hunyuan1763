@@ -103,7 +103,7 @@ say "3/4 组装网站"
 STAGE=$(mktemp -d)
 cp -a "$REPO_DIR/网站/." "$STAGE/"
 rm -rf "$STAGE/龟城3D源码" "$STAGE/server.mjs" "$STAGE/启动本地预览.bat" "$STAGE/说明.md" "$STAGE/models"
-cp dist/龟城3D.html dist/hist.js "$STAGE/"
+cp dist/龟城3D.html dist/文庙.html dist/文庙复原说明.html dist/hist.js "$STAGE/"
 cp -a dist/models "$STAGE/models"
 [ -f "$STAGE/index.html" ] && [ -f "$STAGE/龟城3D.html" ] || die "组装出来的网站不完整，没有上线"
 echo "  $(du -sh "$STAGE" | cut -f1)"

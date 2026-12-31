@@ -31,7 +31,7 @@
 | `src/buildings/yongan-hall.js`、`yongan-photo.js`、`yongan-shapes.js` | 永安寺大殿精修模型；实物照片贴图的加载；脊饰轮廓。贴图在 `prebuilt/yongansi/*.webp`，制作脚本在 `tools/yongan/` |
 | `src/buildings/yongansi.js` | 永安寺（院墙、山门、天王殿、戏台、配殿、朵殿、铁佛殿、月台碑幢、传法正宗殿全套） |
 | `src/buildings/yuanjuesita.js` | 圆觉寺塔 + 圆觉寺院落（寺院按乾隆州志木刻图复原；名录里的「圆觉寺」是它的别名 `aliases`） |
-| `src/buildings/wenmiao.js` | 文庙 / 学宫（22 层：照壁、大成坊、棂星门、泮池、戟门、大成殿、明伦堂、敬一亭、尊经阁，东院的魁星楼、文昌阁和三座祠，东宅、西宅；名录里的「儒学」是它的别名） |
+| `tools/wenmiao/build.mjs` | 文庙 / 学宫（25 层：照壁、大成坊、棂星门、泮池、戟门、大成殿、明伦堂、敬一亭、尊经阁，东院的魁星楼、文昌阁和三座祠，东宅、西宅；名录里的「儒学」是它的别名） |
 | `src/buildings/chenghuangmiao.js` | 城隍庙（11 层：院墙、庙前牌楼和旗杆、山门、乐楼、东西廊房、香炉、月台和献殿、城隍殿、殿内塑像、后院寝宫和配殿、寝宫塑像） |
 | `src/buildings/yuhuangge.js` | 玉皇阁（9 层：院墙、门殿、阁基、一层柱网、木梯楼板、腰檐、二层楼身、斗拱、上层屋顶；依据城图复原示意） |
 | `src/buildings/beijige.js` | 北极阁 / 真武庙（13 层：高台、台内暗梯、山门、配房、重檐阁、真武像、白枸杞「龟尾」） |
@@ -586,3 +586,10 @@ NPC 原来脚一直在街面高度，走到铺子门口的石台、台阶上就�
 - 贴图不进 GLB：http 下读 `models/yongansi/*.webp`，双击打开时读 `models/yongansi-photo.offline.js`。换了照片要改 `yongan-photo.js` 里的 `PHOTO_VER`。发布时这两样都要带上。
 - 独立审模页：先 `node build.mjs yongansi`，再 `node preview-yongan.mjs`，得到 `dist/永安寺.html`。
 - 注意：`--bundle-only` 会先用 `网站/models` 覆盖 `dist/models`，要先把新 GLB 同步到网站再用。
+
+## 2026-12-31 文庙 · 浑源州学
+
+- `node build.mjs wenmiao` 从照片校正的 V6 母版生成完整模型、离线副本和双页面。不要用普通导出器生成此建筑。仅改镜头时可在模型生成后运行 `node preview-wenmiao.mjs`。
+- `tools/wenmiao/` 下，architecture 处理建筑构件，bridge 处理泮池与桥，garden 处理庭园，rooms 处理殿内陈设，craft 与 patina 处理几何及材质。题签和经文贴图已随源码保存，编辑 labels.json 或经文后需在 Windows 上执行 atlas.ps1。
+- 打开 `dist/文庙.html`，可加 #泮池、#祀典、#讲席 等视角。城内仍可分层、剖切、进入步行模式。发布时按 dist/wenmiao-ver.txt 取对应 GLB、embedded.js 和 loader，连同龟城3D.html、文庙.html、文庙复原说明.html、hist.js 一起更新。
+- 首次构建先运行 node build.mjs。正文在 src/wenmiao-notes.js，说明牌在 src/wenmiao-guide.js。首页、独立页及龟城共用图文说明入口。
